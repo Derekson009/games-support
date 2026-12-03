@@ -103,8 +103,8 @@
     box-shadow: 0 0 12px rgba(87,227,137,.55); }
   canvas.figpix { image-rendering: pixelated; }
   .card .figpix { display: block; margin: 0 auto; width: 100% !important; height: auto !important; }
-  .card .figimg { display: block; margin: 0 auto; width: 100% !important; height: auto !important; border-radius: 5px; }
-  img.figimg { border-radius: 3px; }
+  .card .figimg { display: block; margin: 0 auto; width: 100% !important; height: auto !important; aspect-ratio: 48 / 56; border-radius: 5px; }
+  img.figimg { border-radius: 3px; object-fit: cover; object-position: center 20%; }
   .card .nm { color: #fff; text-shadow: 1px 1px 0 #0a0d20; text-align: center; }
   .card .nm .no { color: #ffd23e; font-size: 12px; }
   .card .meta { color: #cfe0ff; text-align: center; }
@@ -733,7 +733,7 @@ function figSVG(p, s) {
   s = s || 34;
   if (p && p.id && PORTRAITS[p.id]) {
     const im = PORTRAITS[p.id];
-    return '<img class="figimg" src="' + im.src + '" alt="" style="width:' + s + 'px;height:' + Math.round(s * im.h / im.w) + 'px">';
+    return '<img class="figimg" src="' + im.src + '" alt="" style="width:' + s + 'px;height:' + Math.round(s * 56 / 48) + 'px">';
   }
   const key = 'f' + (++figSeq);
   FIG_SVGS[key] = portraitSVG(p);
