@@ -37,7 +37,7 @@
   .iconBtn{width:44px;height:44px;border-radius:12px;border:1px solid rgba(140,180,255,.3);background:rgba(8,12,20,.6);color:#dfe9f5;display:flex;align-items:center;justify-content:center;cursor:pointer}
   .iconBtn:active{transform:scale(.94)}
   #gunChip{margin-top:10px;align-self:flex-start;background:rgba(8,12,20,.5);border:1px solid rgba(140,180,255,.22);color:#bcd2f2;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;letter-spacing:.06em}
-  #goFlash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:11;pointer-events:none;font-size:64px;font-weight:900;letter-spacing:.08em;color:#ffd23f;text-shadow:0 0 34px rgba(255,170,40,.75);opacity:0}
+  #goFlash{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:17vh;z-index:11;pointer-events:none;font-size:46px;font-weight:900;letter-spacing:.08em;color:#ffd23f;text-shadow:0 0 34px rgba(255,170,40,.75);opacity:0}
   #goFlash.show{animation:goPop .8s ease-out both}
   @keyframes goPop{0%{opacity:0;transform:scale(.6)}25%{opacity:1;transform:scale(1.08)}55%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.04)}}
 
@@ -45,6 +45,7 @@
   #popups{position:fixed;inset:0;z-index:9;pointer-events:none;overflow:hidden}
   .pop{position:absolute;transform:translate(-50%,-50%);font-weight:900;color:#ffe9a8;text-shadow:0 0 14px rgba(255,180,40,.9),0 2px 6px rgba(0,0,0,.6);animation:popUp .9s ease-out both;white-space:nowrap}
   .pop.big{color:#ffd23f}
+  .pop.agg{animation:none;transition:opacity .25s ease}
   @keyframes popUp{0%{opacity:0;margin-top:8px}18%{opacity:1}100%{opacity:0;margin-top:-46px}}
 
   /* ---------- screens ---------- */
@@ -270,196 +271,196 @@ const RING_TYPES = {
    planet silhouette and the vignette change. Never scenery. */
 const BG_DEFAULT = { neb:0x16264d, neb2:0x0a1e3c, nebPos:[-11,6], bg:0x01020a, starA:0xffffff, starB:0xcfe0ff, starC:0xffe2b0, density:1.0, planet:null, planet2:null, vig:"rgba(2,4,12,0.55)" };
 const LEVELS = [
-  { id:1, name:"FIRST CONTACT", cost:0, sector:1, medals:[20,260,800], desc:"One golden ring, sliding side to side. Learn to lead your shots — the ring keeps moving while your ball flies.",
+  { id:1, name:"FIRST CONTACT", cost:0, sector:1, medals:[250,650,1050], desc:"One golden ring, sliding side to side. Learn to lead your shots — the ring keeps moving while your ball flies.",
     bg:{ neb:0x16264d, neb2:0x0a1e3c, nebPos:[-11,6], density:1.0 },
     rings:[ { type:"std", move:"lr", amp:2.5, period:3.8, yBase:0.7, phase:0 } ] },
-  { id:2, name:"WIDE GOLD", cost:1500, sector:1, medals:[25,270,840], desc:"A bigger ring and a fatter target, sliding a little faster. Easy to hit, hard to stop hitting.",
+  { id:2, name:"WIDE GOLD", cost:1500, sector:1, medals:[240,630,1020], desc:"A bigger ring and a fatter target, sliding a little faster. Easy to hit, hard to stop hitting.",
     bg:{ neb:0x083a3a, neb2:0x0a2038, nebPos:[11,-4], density:1.1, planet:{ x:13.5, y:7.5, r:3.4, color:0x1b2836, glow:0x6fb7a6 } },
     rings:[ { type:"big", move:"lr", amp:2.0, period:3.2, yBase:0.6, phase:0.4 } ] },
-  { id:3, name:"HIGH RISE", cost:1500, sector:1, medals:[20,260,800], desc:"No sideways slide at all — this ring only climbs and dives. Time your tap to its rise.",
+  { id:3, name:"HIGH RISE", cost:1500, sector:1, medals:[250,650,1050], desc:"No sideways slide at all — this ring only climbs and dives. Time your tap to its rise.",
     bg:{ neb:0x240a44, neb2:0x081c38, nebPos:[-11,6], density:0.95 },
     rings:[ { type:"std", move:"ud", xOff:0, yBase:0.7, yAmp:2.1, yPeriod:3.6, phase:0.3 } ] },
-  { id:4, name:"QUICK SLIDE", cost:1500, sector:1, medals:[20,260,800], desc:"The same side-to-side slide you know, noticeably quicker and wider. Lead it more than you think.",
+  { id:4, name:"QUICK SLIDE", cost:1500, sector:1, medals:[230,600,970], desc:"The same side-to-side slide you know, noticeably quicker and wider. Lead it more than you think.",
     bg:{ neb:0x14264d, neb2:0x1d1440, nebPos:[11,-4], density:1.15 },
     rings:[ { type:"std", move:"lr", amp:2.8, period:2.9, yBase:0.7, phase:1.0 } ] },
-  { id:5, name:"SLOW DROP", cost:1500, sector:1, medals:[25,270,840], desc:"A big ring sinking and rising in the middle of the sky. A calm minute — use it to bank points.",
+  { id:5, name:"SLOW DROP", cost:1500, sector:1, medals:[250,650,1050], desc:"A big ring sinking and rising in the middle of the sky. A calm minute — use it to bank points.",
     bg:{ neb:0x0a2a3a, neb2:0x102040, nebPos:[-11,6], density:1.05 },
     rings:[ { type:"big", move:"ud", xOff:0, yBase:0.7, yAmp:1.7, yPeriod:4.2, phase:0 } ] },
-  { id:6, name:"SMALL TARGET", cost:1500, sector:1, medals:[35,390,1200], desc:"Your first small ring. It pays 3 instead of 1, and the hole is honestly smaller.",
+  { id:6, name:"SMALL TARGET", cost:1500, sector:1, medals:[380,980,1580], desc:"Your first small ring. It pays 3 instead of 1, and the hole is honestly smaller.",
     bg:{ neb:0x3a2408, neb2:0x14264d, nebPos:[11,-4], density:1.2 },
     rings:[ { type:"small", move:"lr", amp:3.0, period:3.5, yBase:0.8, phase:0.6 } ] },
-  { id:7, name:"THE ELEVATOR", cost:1500, sector:1, medals:[20,260,800], desc:"A ring climbing and diving off to one side, faster than High Rise. Pick a height and ambush it.",
+  { id:7, name:"THE ELEVATOR", cost:1500, sector:1, medals:[240,620,1000], desc:"A ring climbing and diving off to one side, faster than High Rise. Pick a height and ambush it.",
     bg:{ neb:0x1d1440, neb2:0x0e2a4a, nebPos:[-11,6], density:0.9 },
     rings:[ { type:"std", move:"ud", xOff:-1.7, yBase:0.7, yAmp:2.3, yPeriod:3.0, phase:0.9 } ] },
-  { id:8, name:"SURGE", cost:1500, sector:1, medals:[20,260,800], desc:"One ring, but it speeds up and slows down in bursts. The slide you read a second ago is not the slide you get.",
+  { id:8, name:"SURGE", cost:1500, sector:1, medals:[210,550,890], desc:"One ring, but it speeds up and slows down in bursts. The slide you read a second ago is not the slide you get.",
     bg:{ neb:0x0a3050, neb2:0x06303a, nebPos:[11,-4], density:1.15 },
     rings:[ { type:"std", move:"lr", amp:2.7, period:3.3, yBase:0.7, phase:0, warp:0.55, warpPeriod:2.6 } ] },
-  { id:9, name:"OPPOSITION", cost:1500, sector:1, medals:[25,280,850], desc:"Two rings sliding against each other at two heights. When one leaves, the other arrives.",
+  { id:9, name:"OPPOSITION", cost:1500, sector:1, medals:[250,650,1040], desc:"Two rings sliding against each other at two heights. When one leaves, the other arrives.",
     bg:{ neb:0x2a1050, neb2:0x3a0a2e, nebPos:[-11,6], density:1.1 },
     rings:[ { type:"std", move:"lr", amp:2.6, period:3.2, yBase:1.3, phase:0 },
             { type:"std", move:"lr", amp:2.6, period:3.2, yBase:-0.1, phase:3.14159 } ] },
-  { id:10, name:"CROSSING LANES", cost:1500, sector:1, medals:[25,280,850], desc:"One ring slides, one ring climbs — the two basics sharing one sky for the first time.",
+  { id:10, name:"CROSSING LANES", cost:1500, sector:1, medals:[250,650,1050], desc:"One ring slides, one ring climbs — the two basics sharing one sky for the first time.",
     bg:{ neb:0x16264d, neb2:0x2a1050, nebPos:[11,-4], density:1.3 },
     rings:[ { type:"std", move:"lr", amp:2.5, period:3.2, yBase:0.5, phase:0.3 },
             { type:"std", move:"ud", xOff:2.2, yBase:0.9, yAmp:1.8, yPeriod:3.8, phase:1.7 } ] },
-  { id:11, name:"DRIFT", cost:1500, sector:2, medals:[20,250,760], desc:"Now one ring does both: it slides side to side while drifting up and down. Two motions, one target.",
+  { id:11, name:"DRIFT", cost:1500, sector:2, medals:[220,570,920], desc:"Now one ring does both: it slides side to side while drifting up and down. Two motions, one target.",
     bg:{ neb:0x1d1440, neb2:0x0e2a4a, nebPos:[-11,6], density:1.0 },
     rings:[ { type:"std", move:"lrud", amp:2.7, period:3.1, yBase:0.7, yAmp:1.0, yPeriod:7.4, phase:0.6 } ] },
-  { id:12, name:"DIAGONAL", cost:1500, sector:2, medals:[20,250,760], desc:"A clean diagonal run, corner to corner and back. Aim where the line is going, not where it is.",
+  { id:12, name:"DIAGONAL", cost:1500, sector:2, medals:[230,600,970], desc:"A clean diagonal run, corner to corner and back. Aim where the line is going, not where it is.",
     bg:{ neb:0x38083a, neb2:0x101e44, nebPos:[11,-4], density:1.1 },
     rings:[ { type:"std", move:"diag", amp:2.4, period:3.6, yBase:0.7, yAmp:1.5, yPeriod:3.6, phase:0 } ] },
-  { id:13, name:"FIGURE EIGHT", cost:1500, sector:2, medals:[20,250,760], desc:"The ring traces a figure eight. It crosses the middle twice every loop — wait for it there.",
+  { id:13, name:"FIGURE EIGHT", cost:1500, sector:2, medals:[230,600,970], desc:"The ring traces a figure eight. It crosses the middle twice every loop — wait for it there.",
     bg:{ neb:0x2a1650, neb2:0x101e44, nebPos:[-11,6], density:0.95, planet:{ x:-14, y:5.5, r:2.6, color:0x171126, glow:0x9a6fe0, ring:true } },
     rings:[ { type:"std", move:"fig8", amp:2.7, period:4.6, yBase:0.7, yAmp:1.5, yPeriod:4.6, phase:0.8 } ] },
-  { id:14, name:"ORBIT WEAVE", cost:1500, sector:2, medals:[30,370,1140], desc:"A small 3-pointer weaving a loop that never repeats the same way twice in a row.",
+  { id:14, name:"ORBIT WEAVE", cost:1500, sector:2, medals:[370,950,1540], desc:"A small 3-pointer weaving a loop that never repeats the same way twice in a row.",
     bg:{ neb:0x3d0d16, neb2:0x1c1030, nebPos:[11,-4], density:1.15 },
     rings:[ { type:"small", move:"liss", amp:3.0, period:5.6, yBase:0.8, yAmp:1.7, yPeriod:3.9, phase:1.2 } ] },
-  { id:15, name:"TWIN PEAKS", cost:1500, sector:2, medals:[35,390,1190], desc:"A small ring bouncing high while the standard ring slides below. Two rhythms, your choice of pay.",
+  { id:15, name:"TWIN PEAKS", cost:1500, sector:2, medals:[390,1000,1620], desc:"A small ring bouncing high while the standard ring slides below. Two rhythms, your choice of pay.",
     bg:{ neb:0x40260a, neb2:0x2a0d20, nebPos:[-11,6], density:1.05 },
     rings:[ { type:"small", move:"ud", xOff:-1.8, yBase:0.9, yAmp:1.9, yPeriod:3.0, phase:0.9 },
             { type:"std", move:"lr", amp:2.4, period:3.0, yBase:0.3, phase:3.14159 } ] },
-  { id:16, name:"DOUBLE GOLD", cost:1500, sector:2, medals:[35,390,1190], desc:"The standard ring pays 1, the weaving small one pays 3. Greed is a strategy.",
+  { id:16, name:"DOUBLE GOLD", cost:1500, sector:2, medals:[380,980,1580], desc:"The standard ring pays 1, the weaving small one pays 3. Greed is a strategy.",
     bg:{ neb:0x14264d, neb2:0x3a2408, nebPos:[11,-4], density:1.2 },
     rings:[ { type:"std", move:"lr", amp:2.3, period:3.4, yBase:0.9, phase:1.1 },
             { type:"small", move:"liss", amp:3.0, period:6.0, yBase:0.8, yAmp:1.6, yPeriod:4.05, phase:4.2 } ] },
-  { id:17, name:"BIG AND SMALL", cost:1500, sector:2, medals:[35,390,1190], desc:"A slow big ring to farm and a diagonal small ring to chase. Decide what kind of minute this is.",
+  { id:17, name:"BIG AND SMALL", cost:1500, sector:2, medals:[370,970,1570], desc:"A slow big ring to farm and a diagonal small ring to chase. Decide what kind of minute this is.",
     bg:{ neb:0x083a3a, neb2:0x240a44, nebPos:[-11,6], density:0.9, planet:{ x:-12.5, y:-4.5, r:1.9, color:0x2a1214, glow:0xd66a4a } },
     rings:[ { type:"big", move:"lr", amp:1.8, period:4.2, yBase:0.4, phase:0 },
             { type:"small", move:"diag", amp:2.8, period:4.0, yBase:1.0, yAmp:1.3, yPeriod:4.0, phase:2.0 } ] },
-  { id:18, name:"CROSSFIRE", cost:1500, sector:2, medals:[20,260,810], desc:"Two diagonal rings crossing in an X. The middle of the sky gets busy.",
+  { id:18, name:"CROSSFIRE", cost:1500, sector:2, medals:[370,960,1560], desc:"A standard ring and a small 3-pointer crossing in an X. Ride the easy line, or take the richer one.",
     bg:{ neb:0x3a0a2e, neb2:0x2a1050, nebPos:[11,-4], density:1.15 },
     rings:[ { type:"std", move:"diag", amp:2.4, period:3.8, yBase:0.7, yAmp:1.4, yPeriod:3.8, phase:0 },
-            { type:"std", move:"diag", amp:2.4, period:3.8, yBase:0.7, yAmp:-1.4, yPeriod:3.8, phase:0 } ] },
-  { id:19, name:"TINY CRUISER", cost:1500, sector:2, medals:[35,410,1260], desc:"Your first pale tiny ring, worth 5, cruising slowly above a surging standard ring.",
+            { type:"small", move:"diag", amp:2.6, period:3.8, yBase:0.7, yAmp:-1.4, yPeriod:3.8, phase:0 } ] },
+  { id:19, name:"TINY CRUISER", cost:1500, sector:2, medals:[410,1070,1720], desc:"Your first pale tiny ring, worth 5, cruising slowly above a surging standard ring.",
     bg:{ neb:0x0a3050, neb2:0x38083a, nebPos:[-11,6], density:1.1 },
     rings:[ { type:"std", move:"lr", amp:2.8, period:3.3, yBase:0.4, phase:0, warp:0.5, warpPeriod:2.6 },
             { type:"tiny", move:"lr", amp:2.2, period:4.8, yBase:1.5, phase:1.3 } ] },
-  { id:20, name:"FOUR WINDS", cost:1500, sector:2, medals:[35,440,1350], desc:"Four rings in flat space: a slider, a climber, a figure eight and a diagonal tiny. The two-dimensional exam.",
+  { id:20, name:"FOUR WINDS", cost:1500, sector:2, medals:[410,1060,1710], desc:"Four rings in flat space: a slider, a climber, a figure eight and a diagonal tiny. The two-dimensional exam.",
     bg:{ neb:0x2a1650, neb2:0x08403c, nebPos:[11,-4], density:1.3, planet:{ x:14, y:6, r:3.0, color:0x1a1430, glow:0x7a6fe0 } },
     rings:[ { type:"std", move:"lr", amp:2.6, period:3.1, yBase:0.4, phase:0.4 },
             { type:"std", move:"ud", xOff:2.4, yBase:0.9, yAmp:1.7, yPeriod:3.9, phase:1.9 },
             { type:"small", move:"fig8", amp:2.9, period:5.0, yBase:0.9, yAmp:1.4, yPeriod:5.0, phase:2.6 },
             { type:"tiny", move:"diag", amp:2.0, period:4.6, yBase:1.2, yAmp:1.0, yPeriod:4.6, phase:1.1 } ] },
-  { id:21, name:"NEAR AND FAR", cost:1500, sector:3, medals:[20,230,720], desc:"A new direction: the ring does not slide at all, it drifts toward you and away. Near is big, far is small.",
+  { id:21, name:"NEAR AND FAR", cost:1500, sector:3, medals:[250,650,1050], desc:"A new direction: the ring does not slide at all, it drifts toward you and away. Near is big, far is small.",
     bg:{ neb:0x06332a, neb2:0x0a1440, nebPos:[-11,6], density:1.0 },
     rings:[ { type:"std", move:"depthonly", xOff:0, yBase:0.7, zAmp:3.5, zPeriod:5.2, phase:0 } ] },
-  { id:22, name:"DEEP SLIDE", cost:1500, sector:3, medals:[20,230,720], desc:"Depth plus the slide you know. The ring crosses the sky while its size keeps changing.",
+  { id:22, name:"DEEP SLIDE", cost:1500, sector:3, medals:[230,590,960], desc:"Depth plus the slide you know. The ring crosses the sky while its size keeps changing.",
     bg:{ neb:0x08403c, neb2:0x0a1e3c, nebPos:[11,-4], density:1.1 },
     rings:[ { type:"std", move:"depth", amp:1.6, period:3.3, yBase:0.7, zAmp:3.2, zPeriod:5.2, phase:0.5 } ] },
-  { id:23, name:"DEEP RISE", cost:1500, sector:3, medals:[20,230,720], desc:"Depth plus the climb. It rises as it shrinks and dives as it grows.",
+  { id:23, name:"DEEP RISE", cost:1500, sector:3, medals:[230,600,970], desc:"Depth plus the climb. It rises as it shrinks and dives as it grows.",
     bg:{ neb:0x0a2a44, neb2:0x06332a, nebPos:[-11,6], density:0.95 },
     rings:[ { type:"std", move:"depthvert", xOff:0, yBase:0.7, yAmp:1.8, yPeriod:3.6, zAmp:3.0, zPeriod:5.0, phase:0.4 } ] },
-  { id:24, name:"BIG APPROACH", cost:1500, sector:3, medals:[20,250,760], desc:"A big ring looming in and out of the dark. When it is nearest it fills the sky — cash in then.",
+  { id:24, name:"BIG APPROACH", cost:1500, sector:3, medals:[240,610,990], desc:"A big ring looming in and out of the dark while it slides. When it is nearest it fills the sky — cash in then.",
     bg:{ neb:0x1b2836, neb2:0x083a3a, nebPos:[11,-4], density:1.15, planet:{ x:13, y:-4, r:2.2, color:0x14261e, glow:0x6fb7a6 } },
-    rings:[ { type:"big", move:"depthonly", xOff:0, yBase:0.7, zAmp:3.0, zPeriod:5.8, phase:1.0 } ] },
-  { id:25, name:"SMALL DEPTH", cost:1500, sector:3, medals:[30,350,1080], desc:"A small 3-pointer sliding in depth. Far away it is a coin; near, it is a fair target.",
+    rings:[ { type:"big", move:"depth", amp:1.0, period:3.6, yBase:0.7, zAmp:3.0, zPeriod:5.8, phase:1.0 } ] },
+  { id:25, name:"SMALL DEPTH", cost:1500, sector:3, medals:[350,910,1460], desc:"A small 3-pointer sliding in depth. Far away it is a coin; near, it is a fair target.",
     bg:{ neb:0x06303a, neb2:0x14264d, nebPos:[-11,6], density:1.05 },
     rings:[ { type:"small", move:"depth", amp:2.2, period:3.4, yBase:0.8, zAmp:3.2, zPeriod:4.8, phase:0.7 } ] },
-  { id:26, name:"TWO DEPTHS", cost:1500, sector:3, medals:[20,250,760], desc:"One ring stays at honest range while the other breathes in and out. Compare, then commit.",
+  { id:26, name:"TWO DEPTHS", cost:1500, sector:3, medals:[370,960,1550], desc:"One ring stays at honest range while a small 3-pointer breathes in and out. Compare, then commit.",
     bg:{ neb:0x0e2a4a, neb2:0x06332a, nebPos:[11,-4], density:1.2 },
     rings:[ { type:"std", move:"lr", amp:2.6, period:3.1, yBase:0.2, phase:0.2 },
-            { type:"std", move:"depth", amp:1.5, period:3.6, yBase:1.3, zAmp:3.2, zPeriod:5.4, phase:2.0 } ] },
-  { id:27, name:"DEEP DIAGONAL", cost:1500, sector:3, medals:[30,350,1080], desc:"A small ring moving sideways, vertically and in depth at once — gently, this first time.",
+            { type:"small", move:"depth", amp:1.8, period:3.6, yBase:1.3, zAmp:3.2, zPeriod:5.4, phase:2.0 } ] },
+  { id:27, name:"DEEP DIAGONAL", cost:1500, sector:3, medals:[340,880,1420], desc:"A small ring moving sideways, vertically and in depth at once — gently, this first time.",
     bg:{ neb:0x102040, neb2:0x08403c, nebPos:[-11,6], density:0.9 },
     rings:[ { type:"small", move:"depthud", amp:2.0, period:4.2, yBase:0.8, yAmp:1.0, yPeriod:5.2, phase:0.5, zAmp:2.6, zPeriod:5.6 } ] },
-  { id:28, name:"FIRST JACKPOT", cost:1500, sector:3, medals:[30,530,1630], desc:"A break from depth, and a first look at gold that pays 10: a tiny jackpot ring drifting diagonally, guarded below.",
+  { id:28, name:"FIRST JACKPOT", cost:1500, sector:3, medals:[460,1190,1920], desc:"A first look at gold that pays 10: a jackpot ring drifting diagonally far out in the dark, guarded below.",
     bg:{ neb:0x4a3208, neb2:0x142038, nebPos:[11,-4], density:1.15 },
-    rings:[ { type:"jackpot", move:"diag", amp:1.8, period:4.4, yBase:1.3, yAmp:1.0, yPeriod:4.4, phase:-0.7 },
+    rings:[ { type:"jackpot", move:"diag", amp:1.8, period:4.4, yBase:1.3, yAmp:1.0, yPeriod:4.4, phase:-0.7, zOff:-3 },
             { type:"std", move:"lr", amp:2.7, period:2.9, yBase:0.0, phase:2.2 } ] },
-  { id:29, name:"TINY DEPTH", cost:1500, sector:3, medals:[30,390,1200], desc:"The pale 5-pointer will not sit still in depth either. The standard ring below is the steady wage.",
+  { id:29, name:"TINY DEPTH", cost:1500, sector:3, medals:[330,860,1390], desc:"The pale 5-pointer will not sit still in depth either. The standard ring below is the steady wage.",
     bg:{ neb:0x06332a, neb2:0x240a44, nebPos:[-11,6], density:1.1 },
     rings:[ { type:"std", move:"lr", amp:2.6, period:3.0, yBase:0.2, phase:0.5 },
             { type:"tiny", move:"depthud", amp:1.8, period:3.9, yBase:1.2, yAmp:0.9, yPeriod:4.8, phase:1.1, zAmp:2.8, zPeriod:4.6 } ] },
-  { id:30, name:"DEEP FIELD", cost:1500, sector:3, medals:[30,380,1170], desc:"Three rings at three ranges: a deep slider, a deep climber and a big ring holding the front.",
+  { id:30, name:"DEEP FIELD", cost:1500, sector:3, medals:[380,980,1580], desc:"Three rings at three ranges: a deep slider, a deep climber and a big ring holding the front.",
     bg:{ neb:0x08403c, neb2:0x2a1650, nebPos:[11,-4], density:1.3, planet:{ x:-14, y:7, r:2.8, color:0x10201c, glow:0x4ad6b0 }, planet2:{ x:13, y:-3.5, r:1.4, color:0x22202a, glow:0xbfd0e0 } },
     rings:[ { type:"std", move:"depth", amp:1.6, period:3.2, yBase:1.0, zAmp:3.2, zPeriod:5.0, phase:0.3 },
             { type:"small", move:"depthvert", xOff:-2.0, yBase:0.8, yAmp:1.7, yPeriod:3.4, zAmp:2.8, zPeriod:4.8, phase:1.5 },
             { type:"big", move:"lr", amp:1.9, period:4.0, yBase:0.1, phase:3.14159 } ] },
-  { id:31, name:"FULL ORBIT", cost:1500, sector:4, medals:[20,220,680], desc:"All three axes in one ring: sideways, up and down, near and far. This is the real game now.",
+  { id:31, name:"FULL ORBIT", cost:1500, sector:4, medals:[320,830,1350], desc:"All three axes in one small ring: sideways, up and down, near and far. This is the real game now.",
     bg:{ neb:0x240a44, neb2:0x3d0d16, nebPos:[-11,6], density:1.0 },
-    rings:[ { type:"std", move:"depthud", amp:1.6, period:3.4, yBase:0.7, yAmp:1.2, yPeriod:4.6, phase:0.4, zAmp:3.0, zPeriod:5.0 } ] },
-  { id:32, name:"FIGURE DEPTH", cost:1500, sector:4, medals:[20,220,680], desc:"A figure eight that also breathes in and out. The crossing point changes size every loop.",
+    rings:[ { type:"small", move:"depthud", amp:2.0, period:3.4, yBase:0.7, yAmp:1.2, yPeriod:4.6, phase:0.4, zAmp:3.0, zPeriod:5.0 } ] },
+  { id:32, name:"FIGURE DEPTH", cost:1500, sector:4, medals:[350,900,1460], desc:"A small ring tracing a figure eight that also breathes in and out. The crossing point changes size every loop.",
     bg:{ neb:0x38083a, neb2:0x06332a, nebPos:[11,-4], density:1.1 },
-    rings:[ { type:"std", move:"fig8depth", amp:1.7, period:4.8, yBase:0.7, yAmp:1.4, yPeriod:4.8, phase:0.6, zAmp:2.8, zPeriod:5.4 } ] },
-  { id:33, name:"THE WEAVE", cost:1500, sector:4, medals:[30,340,1060], desc:"A depth-weaving small ring in front of a flat figure eight. Two loops, two ranges.",
+    rings:[ { type:"small", move:"fig8depth", amp:2.1, period:4.8, yBase:0.7, yAmp:1.4, yPeriod:4.8, phase:0.6, zAmp:2.8, zPeriod:5.4 } ] },
+  { id:33, name:"THE WEAVE", cost:1500, sector:4, medals:[340,880,1420], desc:"A depth-weaving small ring in front of a flat figure eight. Two loops, two ranges.",
     bg:{ neb:0x2a0d20, neb2:0x14264d, nebPos:[-11,6], density:0.95 },
     rings:[ { type:"std", move:"fig8", amp:2.7, period:4.8, yBase:0.7, yAmp:1.4, yPeriod:4.8, phase:0 },
             { type:"small", move:"depthud", amp:2.0, period:3.8, yBase:0.9, yAmp:1.1, yPeriod:4.4, phase:1.8, zAmp:2.8, zPeriod:4.8 } ] },
-  { id:34, name:"OPPOSING DEPTHS", cost:1500, sector:4, medals:[20,230,720], desc:"Two deep sliders in opposition. One is near while the other is far — there is always a big target somewhere.",
+  { id:34, name:"OPPOSING DEPTHS", cost:1500, sector:4, medals:[370,950,1530], desc:"Two small deep sliders in opposition. One is near while the other is far — switch to whichever is paying.",
     bg:{ neb:0x1c1030, neb2:0x0a3050, nebPos:[11,-4], density:1.15 },
-    rings:[ { type:"std", move:"depth", amp:1.6, period:3.4, yBase:1.2, zAmp:3.2, zPeriod:5.2, phase:0 },
-            { type:"std", move:"depth", amp:1.6, period:3.4, yBase:0.1, zAmp:3.2, zPeriod:5.2, phase:3.14159 } ] },
-  { id:35, name:"DEEP SURGE", cost:1500, sector:4, medals:[20,220,680], desc:"The surging ring, now in depth too. Bursts of speed at changing range.",
+    rings:[ { type:"small", move:"depth", amp:2.0, period:3.4, yBase:1.2, zAmp:3.2, zPeriod:5.2, phase:0 },
+            { type:"small", move:"depth", amp:2.0, period:3.4, yBase:0.1, zAmp:3.2, zPeriod:5.2, phase:3.14159 } ] },
+  { id:35, name:"DEEP SURGE", cost:1500, sector:4, medals:[310,800,1290], desc:"The surging ring, small now and in depth too. Bursts of speed at changing range.",
     bg:{ neb:0x3d0d16, neb2:0x0a3050, nebPos:[-11,6], density:1.05 },
-    rings:[ { type:"std", move:"depth", amp:1.6, period:3.3, yBase:0.7, zAmp:3.0, zPeriod:5.0, phase:0.2, warp:0.55, warpPeriod:2.6 } ] },
-  { id:36, name:"TINY ORBIT", cost:1500, sector:4, medals:[30,370,1130], desc:"A tiny ring looping a figure eight in depth, with a plain slider to keep you honest.",
+    rings:[ { type:"small", move:"depth", amp:2.0, period:3.3, yBase:0.7, zAmp:3.0, zPeriod:5.0, phase:0.2, warp:0.55, warpPeriod:2.6 } ] },
+  { id:36, name:"TINY ORBIT", cost:1500, sector:4, medals:[340,890,1440], desc:"A tiny ring looping a figure eight in depth, with a plain slider to keep you honest.",
     bg:{ neb:0x2a1650, neb2:0x3a2408, nebPos:[11,-4], density:1.2 },
     rings:[ { type:"std", move:"lr", amp:2.7, period:3.0, yBase:0.1, phase:0.7 },
             { type:"tiny", move:"fig8depth", amp:2.2, period:4.8, yBase:1.1, yAmp:1.2, yPeriod:4.8, phase:1.4, zAmp:2.6, zPeriod:5.0 } ] },
-  { id:37, name:"JACKPOT DEPTH", cost:1500, sector:4, medals:[30,500,1540], desc:"The 10-pointer in depth. Far away it is a spark; wait for it to come to you.",
+  { id:37, name:"JACKPOT DEPTH", cost:1500, sector:4, medals:[470,1210,1950], desc:"The 10-pointer in depth. Far away it is a spark; wait for it to come to you.",
     bg:{ neb:0x4a3208, neb2:0x240a44, nebPos:[-11,6], density:0.9 },
     rings:[ { type:"std", move:"lr", amp:2.6, period:2.9, yBase:0.0, phase:1.0 },
-            { type:"jackpot", move:"depth", amp:1.9, period:4.0, yBase:1.3, zAmp:3.0, zPeriod:5.2, phase:0.5 } ] },
-  { id:38, name:"TRIPLE AXIS", cost:1500, sector:4, medals:[30,380,1170], desc:"Three rings, each owning a different mix of the three axes. No single rhythm will carry you.",
+            { type:"jackpot", move:"depth", amp:1.9, period:4.0, yBase:1.3, zAmp:3.0, zPeriod:5.2, phase:0.5, zOff:-2 } ] },
+  { id:38, name:"TRIPLE AXIS", cost:1500, sector:4, medals:[390,1020,1650], desc:"Three rings, each owning a different mix of the three axes. No single rhythm will carry you.",
     bg:{ neb:0x101e44, neb2:0x38083a, nebPos:[11,-4], density:1.15 },
     rings:[ { type:"std", move:"depthud", amp:1.6, period:3.5, yBase:0.8, yAmp:1.1, yPeriod:4.6, phase:0.2, zAmp:2.8, zPeriod:5.0 },
             { type:"small", move:"fig8", amp:2.9, period:4.8, yBase:0.9, yAmp:1.3, yPeriod:4.8, phase:2.2 },
             { type:"tiny", move:"ud", xOff:2.5, yBase:0.9, yAmp:1.8, yPeriod:3.2, phase:1.0 } ] },
-  { id:39, name:"CROSS CURRENTS", cost:1500, sector:4, medals:[30,390,1210], desc:"Four rings crossing at four ranges and speeds. Pick one current and ride it.",
+  { id:39, name:"CROSS CURRENTS", cost:1500, sector:4, medals:[390,1020,1650], desc:"Four rings crossing at four ranges and speeds. Pick one current and ride it.",
     bg:{ neb:0x3a0a2e, neb2:0x06303a, nebPos:[-11,6], density:1.1 },
     rings:[ { type:"std", move:"lr", amp:2.7, period:2.9, yBase:0.2, phase:0.3 },
             { type:"small", move:"depth", amp:2.1, period:3.4, yBase:1.2, zAmp:3.0, zPeriod:4.8, phase:1.6 },
             { type:"std", move:"depthvert", xOff:-1.9, yBase:0.8, yAmp:1.7, yPeriod:3.5, zAmp:2.6, zPeriod:5.0, phase:2.4 },
             { type:"tiny", move:"diag", amp:2.2, period:4.2, yBase:1.0, yAmp:1.1, yPeriod:4.2, phase:0.9 } ] },
-  { id:40, name:"EVENT HORIZON", cost:1500, sector:4, medals:[30,530,1620], desc:"The deep exam: a jackpot in depth, a weaving small, a climber and a slider, all at once.",
+  { id:40, name:"EVENT HORIZON", cost:1500, sector:4, medals:[480,1250,2010], desc:"The deep exam: a jackpot in depth, a weaving small, a climber and a slider, all at once.",
     bg:{ neb:0x1a0830, neb2:0x3d0d16, nebPos:[11,-4], density:1.3, planet:{ x:14, y:6.5, r:3.2, color:0x140a20, glow:0xb06fe0, ring:true } },
     rings:[ { type:"std", move:"lr", amp:2.6, period:2.9, yBase:0.0, phase:0.5 },
             { type:"small", move:"depthud", amp:2.0, period:3.7, yBase:0.9, yAmp:1.1, yPeriod:4.4, phase:1.7, zAmp:2.8, zPeriod:4.8 },
             { type:"std", move:"depthvert", xOff:1.9, yBase:0.8, yAmp:1.6, yPeriod:3.4, zAmp:2.6, zPeriod:5.0, phase:0.8 },
-            { type:"jackpot", move:"depth", amp:1.8, period:4.2, yBase:1.4, zAmp:2.8, zPeriod:5.4, phase:2.6 } ] },
-  { id:41, name:"THE NEEDLE", cost:1500, sector:5, medals:[25,310,960], desc:"Mastery starts simple and mean: one small ring, fast and wide. Thread the needle for 3 a ball.",
+            { type:"jackpot", move:"depth", amp:1.8, period:4.2, yBase:1.4, zAmp:2.8, zPeriod:5.4, phase:2.6, zOff:-2.5 } ] },
+  { id:41, name:"THE NEEDLE", cost:1500, sector:5, medals:[350,900,1460], desc:"Mastery starts simple and mean: one small ring, fast and wide. Thread the needle for 3 a ball.",
     bg:{ neb:0x40260a, neb2:0x1c1030, nebPos:[-11,6], density:1.0 },
     rings:[ { type:"small", move:"lr", amp:3.2, period:2.6, yBase:0.8, phase:0.4 } ] },
-  { id:42, name:"PLATINUM", cost:1500, sector:5, medals:[30,330,1020], desc:"One pale tiny ring climbing and diving quickly. Five points every time your timing is true.",
+  { id:42, name:"PLATINUM", cost:1500, sector:5, medals:[350,920,1480], desc:"One pale tiny ring climbing and diving quickly. Five points every time your timing is true.",
     bg:{ neb:0x22202a, neb2:0x0a3050, nebPos:[11,-4], density:1.1 },
     rings:[ { type:"tiny", move:"ud", xOff:0, yBase:0.8, yAmp:2.1, yPeriod:2.8, phase:0.6 } ] },
-  { id:43, name:"DOUBLE SMALL", cost:1500, sector:5, medals:[25,320,1000], desc:"Two small rings on different paths. No easy wage in this sky — everything pays 3 or nothing.",
+  { id:43, name:"DOUBLE SMALL", cost:1500, sector:5, medals:[380,990,1600], desc:"Two small rings on different paths. No easy wage in this sky — everything pays 3 or nothing.",
     bg:{ neb:0x3a2408, neb2:0x3d0d16, nebPos:[-11,6], density:0.95 },
     rings:[ { type:"small", move:"liss", amp:3.0, period:5.0, yBase:0.8, yAmp:1.6, yPeriod:3.7, phase:0.5 },
             { type:"small", move:"lr", amp:3.0, period:2.9, yBase:0.3, phase:2.4 } ] },
-  { id:44, name:"JACKPOT RUN", cost:1500, sector:5, medals:[30,470,1450], desc:"A jackpot ring running side to side with a small ring weaving behind it. Ten or three, your nerve decides.",
+  { id:44, name:"JACKPOT RUN", cost:1500, sector:5, medals:[390,1020,1650], desc:"A distant jackpot ring surging side to side, with a small ring weaving in front. Ten or three, your nerve decides.",
     bg:{ neb:0x4a3208, neb2:0x3a0a2e, nebPos:[11,-4], density:1.15 },
-    rings:[ { type:"jackpot", move:"lr", amp:2.6, period:3.2, yBase:1.1, phase:0.3 },
+    rings:[ { type:"jackpot", move:"lr", amp:2.6, period:3.2, yBase:1.1, phase:0.3, zOff:-3, warp:0.45, warpPeriod:2.8 },
             { type:"small", move:"liss", amp:3.0, period:5.4, yBase:0.6, yAmp:1.5, yPeriod:4.0, phase:2.0 } ] },
-  { id:45, name:"TINY TWINS", cost:1500, sector:5, medals:[30,350,1060], desc:"Two tiny rings, one sliding, one climbing. Pale gold, five points, no mercy.",
+  { id:45, name:"TINY TWINS", cost:1500, sector:5, medals:[380,980,1580], desc:"Two tiny rings, one sliding, one climbing. Pale gold, five points, no mercy.",
     bg:{ neb:0x2a2a3a, neb2:0x240a44, nebPos:[-11,6], density:1.05 },
     rings:[ { type:"tiny", move:"lr", amp:3.0, period:3.2, yBase:0.5, phase:0.2 },
             { type:"tiny", move:"ud", xOff:-2.2, yBase:0.9, yAmp:1.9, yPeriod:3.0, phase:1.6 } ] },
-  { id:46, name:"DEPTH NEEDLES", cost:1500, sector:5, medals:[30,350,1060], desc:"A small and a tiny ring, both in depth. Near passes are your paydays.",
+  { id:46, name:"DEPTH NEEDLES", cost:1500, sector:5, medals:[350,920,1480], desc:"A small and a tiny ring, both in depth. Near passes are your paydays.",
     bg:{ neb:0x06303a, neb2:0x4a3208, nebPos:[11,-4], density:1.2 },
     rings:[ { type:"small", move:"depth", amp:2.2, period:3.1, yBase:0.5, zAmp:3.0, zPeriod:4.6, phase:0.4 },
             { type:"tiny", move:"depthud", amp:1.9, period:3.7, yBase:1.2, yAmp:1.0, yPeriod:4.4, phase:1.9, zAmp:2.8, zPeriod:4.8 } ] },
-  { id:47, name:"SURGE MASTER", cost:1500, sector:5, medals:[30,350,1060], desc:"A hard-surging slider and a figure-eight tiny. Reading speed is the whole skill here.",
+  { id:47, name:"SURGE MASTER", cost:1500, sector:5, medals:[350,920,1480], desc:"A hard-surging slider and a figure-eight tiny. Reading speed is the whole skill here.",
     bg:{ neb:0x0a3050, neb2:0x40260a, nebPos:[-11,6], density:0.9 },
     rings:[ { type:"std", move:"lr", amp:2.8, period:3.0, yBase:0.3, phase:0, warp:0.7, warpPeriod:2.6 },
             { type:"tiny", move:"fig8", amp:2.6, period:4.4, yBase:1.1, yAmp:1.2, yPeriod:4.4, phase:1.2 } ] },
-  { id:48, name:"JACKPOT PAIR", cost:1500, sector:5, medals:[30,470,1450], desc:"Two jackpot rings drifting slowly. The slowest sky in mastery and the richest — if you can hit a coin.",
+  { id:48, name:"JACKPOT PAIR", cost:1500, sector:5, medals:[510,1320,2140], desc:"Two jackpot rings drifting far out in the dark. The richest sky in mastery — if you can hold a distant coin.",
     bg:{ neb:0x4a3208, neb2:0x142038, nebPos:[11,-4], density:1.15 },
-    rings:[ { type:"jackpot", move:"diag", amp:2.0, period:4.8, yBase:1.1, yAmp:1.1, yPeriod:4.8, phase:0.3 },
-            { type:"jackpot", move:"diag", amp:2.0, period:5.4, yBase:0.4, yAmp:-1.0, yPeriod:5.4, phase:2.2 } ] },
-  { id:49, name:"CONSTELLATION PRIME", cost:1500, sector:5, medals:[30,500,1520], desc:"Four high-value rings in every motion you have learned. The constellation, sharpened.",
+    rings:[ { type:"jackpot", move:"diag", amp:2.0, period:4.8, yBase:1.1, yAmp:1.1, yPeriod:4.8, phase:0.3, zOff:-3 },
+            { type:"jackpot", move:"diag", amp:2.0, period:5.4, yBase:0.4, yAmp:-1.0, yPeriod:5.4, phase:2.2, zOff:-2 } ] },
+  { id:49, name:"CONSTELLATION PRIME", cost:1500, sector:5, medals:[480,1260,2030], desc:"Four high-value rings in every motion you have learned. The constellation, sharpened.",
     bg:{ neb:0x2a1650, neb2:0x4a3208, nebPos:[-11,6], density:1.1 },
     rings:[ { type:"small", move:"depthud", amp:2.0, period:3.5, yBase:0.8, yAmp:1.1, yPeriod:4.2, phase:0.3, zAmp:2.8, zPeriod:4.6 },
             { type:"tiny", move:"fig8depth", amp:2.2, period:4.6, yBase:1.0, yAmp:1.2, yPeriod:4.6, phase:1.8, zAmp:2.6, zPeriod:5.0 },
             { type:"small", move:"lr", amp:3.0, period:2.8, yBase:0.1, phase:2.6 },
-            { type:"jackpot", move:"depth", amp:1.8, period:4.0, yBase:1.4, zAmp:2.8, zPeriod:5.2, phase:0.9 } ] },
-  { id:50, name:"SUPERNOVA", cost:1500, sector:5, medals:[30,510,1560], desc:"The finale: five rings — a slider, two smalls, a tiny in depth and the jackpot — under a supernova. Everything, at speed, for keeps.",
+            { type:"jackpot", move:"depth", amp:1.8, period:4.0, yBase:1.4, zAmp:2.8, zPeriod:5.2, phase:0.9, zOff:-2.5 } ] },
+  { id:50, name:"SUPERNOVA", cost:1500, sector:5, medals:[490,1270,2050], desc:"The finale: five rings — a slider, two smalls, a tiny in depth and the jackpot — under a supernova. Everything, at speed, for keeps.",
     bg:{ neb:0x501808, neb2:0x2a1050, nebPos:[11,-4], density:1.3, planet:{ x:-13, y:7, r:3.6, color:0x2a1214, glow:0xffa040 }, planet2:{ x:14, y:-4, r:1.6, color:0x1a1430, glow:0x7a6fe0 } },
     rings:[ { type:"std", move:"lr", amp:2.7, period:2.8, yBase:0.0, phase:0.4 },
             { type:"small", move:"liss", amp:3.0, period:5.0, yBase:0.8, yAmp:1.5, yPeriod:3.8, phase:1.5 },
             { type:"small", move:"ud", xOff:-2.6, yBase:0.9, yAmp:1.8, yPeriod:3.0, phase:2.4 },
             { type:"tiny", move:"depthud", amp:1.9, period:3.6, yBase:1.2, yAmp:1.0, yPeriod:4.2, phase:0.8, zAmp:2.8, zPeriod:4.6 },
-            { type:"jackpot", move:"depth", amp:1.8, period:3.8, yBase:1.4, zAmp:2.8, zPeriod:5.0, phase:2.2 } ] }
+            { type:"jackpot", move:"depth", amp:1.8, period:3.8, yBase:1.4, zAmp:2.8, zPeriod:5.0, phase:2.2, zOff:-2.5 } ] }
 ];
 const SECTORS = [
   { id:1, name:"FIRST LIGHT", sub:"Left, right, up, down — the basics" },
@@ -695,7 +696,7 @@ function ringPosAt(def, t){
   let te = t;
   if (def.warp) te = t + def.warp * Math.sin(2*Math.PI/def.warpPeriod * t);
   const w = 2*Math.PI/def.period, ph = def.phase || 0;
-  let x = def.xOff || 0, y = def.yBase, z = RING_Z;
+  let x = def.xOff || 0, y = def.yBase, z = RING_Z + (def.zOff || 0);
   switch (def.move){
     case "lr":   x = def.amp * Math.sin(w*te + ph); break;
     case "ud":   y = def.yBase + def.yAmp * Math.sin(2*Math.PI/def.yPeriod * te + ph); break;
@@ -708,16 +709,16 @@ function ringPosAt(def, t){
     case "fig8": x = def.amp * Math.sin(w*te + ph);
                  y = def.yBase + def.yAmp * Math.sin(2*w*te + ph); break;
     case "depth": x = def.amp * Math.sin(w*te + ph);
-                 z = RING_Z + (def.zAmp || 3) * Math.sin(2*Math.PI/def.zPeriod * te + ph); break;
-    case "depthonly": z = RING_Z + (def.zAmp || 3) * Math.sin(2*Math.PI/def.zPeriod * te + ph); break;
+                 z = RING_Z + (def.zOff || 0) + (def.zAmp || 3) * Math.sin(2*Math.PI/def.zPeriod * te + ph); break;
+    case "depthonly": z = RING_Z + (def.zOff || 0) + (def.zAmp || 3) * Math.sin(2*Math.PI/def.zPeriod * te + ph); break;
     case "depthvert": y = def.yBase + def.yAmp * Math.sin(2*Math.PI/def.yPeriod * te + ph);
-                 z = RING_Z + (def.zAmp || 3) * Math.sin(2*Math.PI/def.zPeriod * te + ph*0.7); break;
+                 z = RING_Z + (def.zOff || 0) + (def.zAmp || 3) * Math.sin(2*Math.PI/def.zPeriod * te + ph*0.7); break;
     case "fig8depth": x = def.amp * Math.sin(w*te + ph);
                  y = def.yBase + def.yAmp * Math.sin(2*w*te + ph);
-                 z = RING_Z + (def.zAmp || 3) * Math.sin(2*Math.PI/def.zPeriod * te + ph*0.7); break;
+                 z = RING_Z + (def.zOff || 0) + (def.zAmp || 3) * Math.sin(2*Math.PI/def.zPeriod * te + ph*0.7); break;
     case "depthud": x = def.amp * Math.sin(w*te + ph);
                  y = def.yBase + def.yAmp * Math.sin(2*Math.PI/def.yPeriod * te + ph);
-                 z = RING_Z + (def.zAmp || 3) * Math.sin(2*Math.PI/def.zPeriod * te + ph*0.7); break;
+                 z = RING_Z + (def.zOff || 0) + (def.zAmp || 3) * Math.sin(2*Math.PI/def.zPeriod * te + ph*0.7); break;
   }
   return { x:x, y:y, z:z };
 }
@@ -758,7 +759,7 @@ let state = "menu";           // menu | levels | shop | playing | paused | over
 let curLevel = null, roundTime = 0, roundDur = ROUND_LEN, score = 0, timeScale = 1;
 let rings = [];               // { def, mesh, cx, cy }
 let freezeRingsFlag = false, frozenT = 0, lastTickSec = -1, endTimer = null;
-let stats = { shots:0, hits:0, misses:0 }, lastSummary = null;
+let stats = { shots:0, hits:0, misses:0 }, lastSummary = null, finishing = false;
 let pointerHeld = false, autoAcc = 0, lastShotAt = 0, lastAimNDC = { x:0, y:0.1 };
 
 function show(id){
@@ -792,9 +793,12 @@ function renderGunRow(){
   }
 }
 /* Medals: 0 none, 1 bronze, 2 silver, 3 gold. Thresholds live on each
-   level (L.medals) — derived from the level's best effective ring value
-   (worth discounted for hole size) so bronze is single-gun attainable,
-   silver wants upgraded gear, gold wants maxed gear plus skill. */
+   level (L.medals), retuned 2026-12-10 from Derek's recording (L1
+   Auto+Triple = 1,230, essentially the whole 21 balls/sec stream): about
+   20% / 52% / 84% of modeled expert attainable score per level (ring
+   value, opening vs the triple fan, movement, depth/distance, one stream
+   committed to one target). Gold is never the theoretical maximum.
+   Model and table: v3-report.md. Earned medals never downgrade. */
 const MEDAL_ICONS = ["", "🥉", "🥈", "🥇"];
 const MEDAL_NAMES = ["", "BRONZE", "SILVER", "GOLD"];
 function medalFor(L, sc){ return sc >= L.medals[2] ? 3 : sc >= L.medals[1] ? 2 : sc >= L.medals[0] ? 1 : 0; }
@@ -911,7 +915,7 @@ function startRound(levelId, opts){
   opts = opts || {};
   curLevel = LEVELS.find(x => x.id === levelId) || LEVELS[0];
   buildLevelRings(curLevel.id, false);
-  clearBalls();
+  clearBalls(); clearPopups(); finishing = false;
   score = 0; stats = { shots:0, hits:0, misses:0 }; roundTime = 0; roundDur = opts.duration || ROUND_LEN;
   lastTickSec = -1; pointerHeld = false; autoAcc = 0;
   state = "playing";
@@ -922,11 +926,18 @@ function startRound(levelId, opts){
   const gf = $("goFlash"); gf.classList.remove("show"); void gf.offsetWidth; gf.classList.add("show");
 }
 function endRound(){
-  state = "over"; pointerHeld = false;
-  /* Honest horn rule: a ball still in flight when time runs out did not
-     thread a ring in the round, so it counts as a miss. That keeps
-     shots = hits + misses true on every finish screen. */
-  balls.forEach(b => { if (!b.resolved){ b.resolved = true; stats.misses++; } });
+  /* Horn rule (recording fix, 2026-12-10): firing stops at 0:00, but balls
+     already in flight RESOLVE for real — the rings keep moving and the
+     physics runs on until every ball has scored, clanged or expired.
+     Points and hits from balls fired before the horn count; a ball that
+     then misses is a genuine miss, never a horn penalty. Only when all
+     balls are resolved does the summary compute, so shots = hits + misses
+     and score/points/medals all describe the same finished round. */
+  state = "over"; pointerHeld = false; finishing = true;
+  if (balls.every(b => b.resolved)) finalizeRound();
+}
+function finalizeRound(){
+  finishing = false;
   const earned = score;
   const prevBest = save.best[curLevel.id] || 0;
   /* A new best must BEAT the old one — a tie is not a new best. On a
@@ -1002,16 +1013,35 @@ function fireBurst(dir){
   aimYawT = clamp(-dir.x * 0.85, -0.3, 0.3);
   aimPitchT = clamp(dir.y * 0.55, -0.2, 0.35);
 }
-function popup(worldPos, text, big){
-  const v = worldPos.clone().project(camera);
-  const el = document.createElement("div");
-  el.className = "pop" + (big ? " big" : "");
-  el.style.left = ((v.x*0.5 + 0.5) * window.innerWidth) + "px";
-  el.style.top = ((-v.y*0.5 + 0.5) * window.innerHeight) + "px";
-  el.style.fontSize = big ? "44px" : "30px";
-  el.textContent = text;
-  $("popups").appendChild(el);
-  setTimeout(() => el.remove(), 920);
+/* Score popups aggregate per ring (recording fix, 2026-12-10): at
+   Auto+Triple the hose scores 21 balls/sec and one "+1" per ball filled
+   the ring with noise. Each ring keeps ONE popup whose sum rolls over a
+   ~1-second window (a held stream reads about "+21", then restarts), so
+   concurrent popups can never exceed the ring count (max 5). A lone
+   single shot still shows its plain "+1"/"+3"/"+10" at the ring. */
+const popAgg = new Map();
+function clearPopups(){ popAgg.forEach(a => { clearTimeout(a.timer); a.el.remove(); }); popAgg.clear(); }
+function scorePopup(ring, worth){
+  const now = performance.now();
+  let a = popAgg.get(ring);
+  if (!a){
+    const el = document.createElement("div");
+    el.className = "pop agg" + (worth > 1 ? " big" : "");
+    $("popups").appendChild(el);
+    a = { el:el, sum:0, windowStart:now, timer:null };
+    popAgg.set(ring, a);
+  }
+  if (now - a.windowStart >= 1000){ a.sum = 0; a.windowStart = now; }
+  a.sum += worth;
+  const v = new THREE.Vector3(ring.cx, ring.cy, ring.cz).project(camera);
+  a.el.style.left = ((v.x*0.5 + 0.5) * window.innerWidth) + "px";
+  a.el.style.top = ((-v.y*0.5 + 0.5) * window.innerHeight - 14) + "px";
+  a.el.style.fontSize = (worth > 1 || a.sum >= 10 ? 38 : 30) + "px";
+  a.el.style.opacity = "1";
+  a.el.textContent = "+" + a.sum;
+  clearTimeout(a.timer);
+  a.timer = setTimeout(() => { a.el.style.opacity = "0";
+    setTimeout(() => { a.el.remove(); if (popAgg.get(ring) === a) popAgg.delete(ring); }, 260); }, 650);
 }
 
 /* ---------- ball physics: scoring + rim bounce ---------- */
@@ -1032,7 +1062,7 @@ function ballStep(b, dt){
           b.dead = true; b.scored = true; b.resolved = true; stats.hits++;
           score += t.worth;
           r.mesh.userData.flash = 1;
-          popup(new THREE.Vector3(r.cx, r.cy, r.cz), "+" + t.worth, t.worth > 1);
+          scorePopup(r, t.worth);
           sfx.score(t.worth > 1);
           spawnSparks(new THREE.Vector3(cxp, cyp, r.cz), 6);
           updateHUD();
@@ -1119,6 +1149,21 @@ function loop(){
       balls.forEach(b => { b.clangCd = Math.max(0, b.clangCd - gdt); });
       updateHUD();
     }
+  }
+  if (finishing){
+    const gdt = dt * timeScale;
+    roundTime += gdt; // rings keep moving while the last balls land
+    const steps = Math.max(1, Math.min(6, Math.ceil(gdt / 0.008)));
+    const sdt = gdt / steps;
+    for (let s=0;s<steps;s++) balls.forEach(b => ballStep(b, sdt));
+    balls = balls.filter(b => {
+      const alive = b.age < 2.6 && b.mesh.position.z > -46 && b.mesh.position.z < 8 && Math.abs(b.mesh.position.x) < 30 && Math.abs(b.mesh.position.y) < 30;
+      if (!alive){ if (!b.resolved){ b.resolved = true; stats.misses++; } scene.remove(b.mesh); scene.remove(b.trail); }
+      return alive;
+    });
+    balls.forEach(b => { b.clangCd = Math.max(0, b.clangCd - gdt); });
+    updateHUD();
+    if (balls.every(b => b.resolved)) finalizeRound();
   }
   updateRings(state === "playing" || state === "paused" || state === "over" ? roundTime : t*0.35);
   // sparks
@@ -1257,6 +1302,8 @@ window.__ringShot = {
   ringPosDef: (def, t) => ringPosAt(def, t),
   renderLevels: () => renderLevels(),
   holdPointer: v => { pointerHeld = !!v; if (v) lastAimNDC = { x:0, y:0.1 }; },
+  holdAtRing: i => { const r = rings[i]; const v = new THREE.Vector3(r.cx, r.cy, r.cz).project(camera);
+    lastAimNDC = { x:v.x, y:v.y }; pointerHeld = true; },
   SECTORS: SECTORS,
   endRoundNow: () => { if (state === "playing") endRound(); },
   LEVELS: LEVELS, SHOP: SHOP, RING_TYPES: RING_TYPES
