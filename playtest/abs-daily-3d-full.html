@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abs Daily — 3D Full Set, Batch 1</title>
+<style>
+:root{--ink:#14365d;--teal:#00b386;--teal-d:#007a63;--coral:#ff6a3d;--sun:#ffb703;--cream:#eef7ff;--card:#fff;--mut:#51718f;--line:#d3e5f6;--soft:#e0f1ff;--rad:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--cream);color:var(--ink);font-size:16px;line-height:1.4}
+.pin{max-width:480px;margin:0 auto;padding:16px 16px 30px;min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;white-space:nowrap}
+.pbar{height:8px;background:var(--soft);border-radius:999px;overflow:hidden;margin-top:14px}
+.pbar i{display:block;height:100%;background:var(--coral);width:0%;transition:width .3s linear}
+.phase{font-weight:800;letter-spacing:1.2px;text-transform:uppercase;font-size:13px;color:var(--coral);margin:14px 0 2px;text-align:center}
+#moveName{font-size:30px;text-align:center;margin:0;line-height:1.15}
+#cue{text-align:center;font-size:17px;color:var(--mut);margin:8px 12px 0;min-height:48px}
+.stage{background:linear-gradient(180deg,#dff1ff,#f4fbff);border:1px solid var(--line);border-radius:24px;margin:12px 0 4px;padding:6px}
+.stage .vidbox{position:relative;width:100%;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:#eef7ff}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.stage video.on{display:block}
+#bigTime{font-size:74px;font-weight:800;text-align:center;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-2px}
+#subTime{text-align:center;color:var(--mut);font-weight:700;min-height:22px}
+.controls{display:flex;gap:10px;margin-top:auto;padding-top:14px}
+.btn{flex:1;border:none;border-radius:16px;padding:16px;font-size:18px;font-weight:800;cursor:pointer;background:var(--teal);color:#fff;box-shadow:0 4px 0 var(--teal-d);font-family:inherit}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--teal-d)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.minirow{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.mini{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink)}
+.mini.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.note{text-align:center;color:var(--mut);font-size:13px;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="pin">
+  <div class="top">
+    <span class="pill">Abs Daily</span>
+    <span class="pill">3D full set — batch 1</span>
+  </div>
+  <div class="pbar"><i id="prog"></i></div>
+  <div class="phase" id="phase">Female coach</div>
+  <h1 id="moveName">Crunch</h1>
+  <p id="cue"></p>
+  <div class="stage">
+    <div class="vidbox" id="vidbox"></div>
+  </div>
+  <div id="bigTime">0:10</div>
+  <div id="subTime">Move 1 of 12</div>
+  <div class="minirow" id="chips"></div>
+  <div class="controls">
+    <button class="btn ghost" id="prevBtn">‹ Prev</button>
+    <button class="btn" id="nextBtn">Next ›</button>
+  </div>
+  <p class="note">Every baked-clip exercise from Derek’s Ironwood Fitness pack, both coaches. Loops auto-cycle; tap a move to jump to it.</p>
+</div>
+<script>
+var EX = [
+  {key: "crunch",    name: "Crunch",             cue: "Curl your shoulders up, reach toward your knees. Slow on the way down."},
+  {key: "squat",     name: "Bodyweight Squat",   cue: "Hips back and down, chest tall — knees track over your toes."},
+  {key: "lunges",    name: "Alternating Lunges", cue: "Long step, torso tall — drop the back knee straight down."},
+  {key: "highknees", name: "High Knees",         cue: "Drive each knee up to hip height, light and quick on your feet."},
+  {key: "pushups",   name: "Push-ups",           cue: "One straight line, head to heels — chest down, press the floor away."},
+  {key: "plank",     name: "Forearm Plank",      cue: "Forearms down, one straight line head to heels. Keep breathing."}
+];
+var CHARS = [
+  {key: "female", label: "Female coach"},
+  {key: "male",   label: "Male coach"}
+];
+var ORDER = [];
+EX.forEach(function(ex) {
+  CHARS.forEach(function(c) { ORDER.push({char: c.key, charLabel: c.label, ex: ex}); });
+});
+var SECS = 10;
+var box = document.getElementById("vidbox");
+var chips = document.getElementById("chips");
+ORDER.forEach(function(stop, i) {
+  var v = document.createElement("video");
+  v.id = "v-" + stop.char + "-" + stop.ex.key;
+  v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
+  v.poster = "loops-full/" + stop.char + "/still_" + stop.ex.key + ".png";
+  var s1 = document.createElement("source");
+  s1.src = "loops-full/" + stop.char + "/" + stop.ex.key + ".webm"; s1.type = "video/webm";
+  var s2 = document.createElement("source");
+  s2.src = "loops-full/" + stop.char + "/" + stop.ex.key + ".mp4"; s2.type = "video/mp4";
+  v.appendChild(s1); v.appendChild(s2);
+  box.appendChild(v);
+  var b = document.createElement("button");
+  b.className = "mini"; b.textContent = (stop.char === "female" ? "F · " : "M · ") + stop.ex.name;
+  b.setAttribute("data-i", i);
+  b.addEventListener("click", function() { show(i); });
+  chips.appendChild(b);
+});
+var idx = 0, left = SECS;
+function show(i) {
+  idx = ((i % ORDER.length) + ORDER.length) % ORDER.length;
+  var stop = ORDER[idx];
+  ORDER.forEach(function(s2) {
+    var v = document.getElementById("v-" + s2.char + "-" + s2.ex.key);
+    if (s2 === stop) { v.classList.add("on"); var p = v.play(); if (p) p.catch(function(){}); }
+    else { v.classList.remove("on"); v.pause(); }
+  });
+  document.getElementById("phase").textContent = stop.charLabel;
+  document.getElementById("moveName").textContent = stop.ex.name;
+  document.getElementById("cue").textContent = stop.ex.cue;
+  document.querySelectorAll("#chips .mini").forEach(function(b) {
+    b.classList.toggle("on", +b.getAttribute("data-i") === idx);
+  });
+  left = SECS;
+  document.getElementById("subTime").textContent = "Move " + (idx + 1) + " of " + ORDER.length;
+}
+document.getElementById("nextBtn").addEventListener("click", function() { show(idx + 1); });
+document.getElementById("prevBtn").addEventListener("click", function() { show(idx - 1); });
+setInterval(function() {
+  left -= 1;
+  if (left < 0) { show(idx + 1); return; }
+  var m = Math.floor(left / 60), s = left % 60;
+  document.getElementById("bigTime").textContent = m + ":" + (s < 10 ? "0" : "") + s;
+  document.getElementById("prog").style.width = (100 * (1 - left / SECS)) + "%";
+}, 1000);
+show(0);
+</script>
+</body>
+</html>
