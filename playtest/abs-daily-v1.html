@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abs Daily — Prototype v1</title>
+<style>
+:root{--ink:#14365d;--teal:#00b386;--teal-d:#007a63;--coral:#ff6a3d;--sun:#ffb703;--cream:#eef7ff;--card:#fff;--mut:#51718f;--line:#d3e5f6;--soft:#e0f1ff;--rad:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--cream);color:var(--ink);font-size:16px;line-height:1.4}
+#app{max-width:480px;margin:0 auto;padding:18px 16px 96px}
+h1{font-size:30px;margin:0;letter-spacing:-.5px}
+h2{font-size:20px;margin:22px 0 10px}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:6px 0}
+.small{font-size:13px;color:var(--mut)}
+.mut{color:var(--mut)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:16px;margin:12px 0;box-shadow:0 3px 0 rgba(20,54,93,.07)}
+.hero{background:linear-gradient(150deg,#1e9bf5,#00b386);color:#fff;border:none}
+.hero .small{color:#d9f3ff}
+.hero h2{margin:2px 0 6px;font-size:24px}
+.tag{display:inline-block;background:var(--sun);color:#6b4e00;font-weight:800;font-size:12px;border-radius:999px;padding:3px 10px;letter-spacing:.4px;text-transform:uppercase}
+.tag.free{background:#c9f5e3;color:#00795c}
+.tag.pro{background:#ffe0d1;color:#b03a12}
+.btn{display:block;width:100%;border:none;border-radius:16px;padding:16px;font-size:18px;font-weight:800;cursor:pointer;background:var(--coral);color:#fff;box-shadow:0 4px 0 #e8501e;font-family:inherit}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #e8501e}
+.btn.teal{background:var(--teal);box-shadow:0 4px 0 var(--teal-d)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none;font-size:16px;padding:13px}
+.btn.small-btn{padding:11px;font-size:15px;border-radius:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
+.chip.dark{background:var(--soft);border-color:var(--line);color:var(--ink)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.stats{display:flex;gap:10px;margin:12px 0}
+.stat{flex:1;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat b{font-size:24px;display:block}
+.stat span{font-size:12px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.bar{height:10px;background:var(--soft);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:999px;transition:width .4s}
+.prog{display:flex;gap:12px;align-items:center;cursor:pointer}
+.prog .ic{font-size:30px;width:56px;height:56px;border-radius:16px;background:var(--soft);display:flex;align-items:center;justify-content:center;flex:none}
+.prog .go{margin-left:auto;font-size:22px;color:var(--mut)}
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.switchrow:last-child{border-bottom:none}
+.tgl{width:54px;height:32px;border-radius:999px;background:#c3d5e4;border:none;position:relative;cursor:pointer;flex:none;padding:0}
+.tgl::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .18s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tgl.on{background:var(--teal)}.tgl.on::after{left:25px}
+input[type=range]{width:130px;accent-color:var(--teal)}
+input[type=number],select{font:inherit;padding:9px;border:2px solid var(--line);border-radius:11px;width:76px;background:#fff;color:var(--ink)}
+label.f{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:4px}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:30}
+nav .in{max-width:480px;margin:0 auto;display:flex}
+nav button{flex:1;background:none;border:none;font:inherit;font-size:12px;font-weight:700;color:var(--mut);cursor:pointer;padding:4px 0;border-radius:12px}
+nav button .ni{font-size:21px;display:block}
+nav button .ni svg{display:block;margin:0 auto}
+nav button.on{color:var(--teal-d);background:var(--soft)}
+.view{display:none}.view.on{display:block}
+.cal{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.day{aspect-ratio:.86;border-radius:14px;border:2px solid var(--line);background:#fff;padding:6px 4px;text-align:center;cursor:pointer;font:inherit;color:var(--ink)}
+.day b{font-size:17px;display:block}
+.day span{font-size:11px;font-weight:800;letter-spacing:.4px}
+.day .fA{color:var(--teal)}.day .fB{color:#e85d1f}.day .fC{color:#7c4dff}
+.day.rest{background:var(--soft);color:var(--mut)}
+.day.today{border-color:var(--coral);box-shadow:0 0 0 2px #ffd2c2}
+.day.done{background:#c9f5e3;border-color:#7fe0b2}
+.day.sel{outline:3px solid var(--sun)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;font-weight:600;margin:8px 0}
+.move-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.move-row:last-child{border-bottom:none}
+.price-row{display:flex;gap:10px}
+.price{flex:1;border:2px solid var(--line);border-radius:16px;padding:14px;text-align:center;background:#fff}
+.price.best{border-color:var(--teal);background:var(--soft)}
+.price b{font-size:26px;display:block}
+.check{color:var(--teal);font-weight:800}
+/* player */
+#player,#finish{position:fixed;inset:0;background:var(--cream);z-index:50;display:none;overflow-y:auto}
+#player.on,#finish.on{display:block}
+.pin{max-width:480px;margin:0 auto;padding:16px 16px 30px;min-height:100%;display:flex;flex-direction:column}
+.pbar{height:8px;background:var(--soft);border-radius:999px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--coral);width:0%}
+.phase{font-weight:800;letter-spacing:1.2px;text-transform:uppercase;font-size:13px;color:var(--coral);margin:14px 0 2px;text-align:center}
+.phase.rest{color:var(--teal)}
+#moveName{font-size:30px;text-align:center;margin:0;line-height:1.15}
+#cue{text-align:center;font-size:17px;color:var(--mut);margin:8px 12px 0;min-height:48px}
+.stage{background:linear-gradient(180deg,#dff1ff,#f4fbff);border:1px solid var(--line);border-radius:24px;margin:12px 0 4px;padding:6px}
+.stage svg{width:100%;height:auto;display:block}
+#bigTime{font-size:74px;font-weight:800;text-align:center;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-2px}
+#subTime{text-align:center;color:var(--mut);font-weight:700;min-height:22px}
+#nextUp{text-align:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0;font-weight:600}
+#bellCard{display:none;text-align:center;background:#fff0c2;border:2px solid var(--sun);border-radius:16px;padding:12px;margin:10px 0;font-size:19px;font-weight:800}
+.controls{display:flex;gap:10px;margin-top:auto;padding-top:14px}
+.controls .btn{flex:1}
+.minirow{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.mini{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink)}
+.mini.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rate{display:flex;gap:10px;margin:16px 0}
+.rate button{flex:1;font:inherit;font-weight:800;font-size:16px;padding:18px 6px;border-radius:16px;border:2px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.rate button.sel{border-color:var(--teal);background:var(--soft)}
+.bigcheck{font-size:64px;text-align:center;margin:26px 0 4px}
+.modal{position:fixed;inset:0;background:rgba(20,54,93,.55);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:var(--cream);width:100%;max-width:480px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.note{background:#fff0c2;border:1px solid var(--sun);border-radius:14px;padding:11px 13px;font-size:14px;margin:12px 0}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HOME -->
+<section class="view on" id="v-home">
+  <div class="top">
+    <div><h1>Abs Daily</h1><div class="small" id="dateLine"></div></div>
+    <div class="pill" id="streakPill">🔥 0-day streak</div>
+  </div>
+
+  <div class="card hero">
+    <span class="tag free">Beginner · Free forever</span>
+    <h2 id="todayTitle">Day 1 — Focus A</h2>
+    <p class="small" id="todaySub" style="font-size:15px"></p>
+    <div class="chips" id="todayChips"></div>
+    <button class="btn" id="startToday">▶&nbsp; Start today's session</button>
+    <p class="small" style="text-align:center;margin-top:10px">Voice + music carry the session — phone can go face-down.</p>
+    <div class="minirow">
+      <button class="mini" id="demoToggleHome">🐇 Prototype demo speed: OFF</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="statSessions">0</b><span>Sessions</span></div>
+    <div class="stat"><b id="statStreak">0</b><span>Day streak</span></div>
+    <div class="stat"><b id="statDay">1/30</b><span>Beginner</span></div>
+  </div>
+  <div class="bar"><i id="progBar" style="width:0%"></i></div>
+  <p class="small" id="progLine" style="margin-top:6px"></p>
+
+  <h2>Programs</h2>
+  <div class="card prog" data-go="calendar">
+    <div class="ic">🎯</div>
+    <div><h3>Abs — Beginner 30 days</h3><div class="small">Complete program, free forever. Warm-up included.</div></div>
+    <div class="go">›</div>
+  </div>
+  <div class="card prog" data-go="kettlebell">
+    <div class="ic">🏋️</div>
+    <div><h3>Kettlebell</h3><div class="small">Learn the hinge + Week 1 free. One bell, form first.</div></div>
+    <div class="go">›</div>
+  </div>
+  <div class="card prog" id="premiumCard">
+    <div class="ic">⭐</div>
+    <div><h3>Intermediate &amp; Advanced</h3><div class="small">Premium — harder moves, longer holds. $4.99/mo.</div></div>
+    <div class="go">›</div>
+  </div>
+
+  <h2>Sound</h2>
+  <div class="card">
+    <div class="switchrow"><div><b>Music</b><div class="small">Upbeat bed, dips under voice cues</div></div>
+      <input type="range" id="musicVol" min="0" max="100" aria-label="Music volume">
+      <button class="tgl" id="musicTgl" aria-label="Music on or off"></button></div>
+    <div class="switchrow"><div><b>Voice coach</b><div class="small">Names each move + form cue before the set</div></div>
+      <input type="range" id="voiceVol" min="0" max="100" aria-label="Voice volume">
+      <button class="tgl" id="voiceTgl" aria-label="Voice on or off"></button></div>
+    <div class="switchrow"><div><b>Wrist saver</b><div class="small">Swaps straight-arm moves to forearm versions</div></div>
+      <button class="tgl" id="wristTgl" aria-label="Wrist saver on or off"></button></div>
+  </div>
+  <p class="small" style="text-align:center;margin-top:16px">No account. No ads. No weight tracking — just the work.<br>Prototype v1 · local only</p>
+</section>
+
+<!-- CALENDAR -->
+<section class="view" id="v-calendar">
+  <h1>Beginner</h1>
+  <p class="mut">30 days, free forever. Rest about every 4th day — a missed day just means the plan waits.</p>
+  <div class="legend">
+    <span><span style="color:var(--teal)">●</span> A · Crunch + plank</span>
+    <span><span style="color:#e85d1f">●</span> B · Lower abs + back</span>
+    <span><span style="color:#7c4dff">●</span> C · Obliques + core</span>
+    <span>🌙 Rest</span>
+  </div>
+  <div class="cal" id="calGrid"></div>
+  <div class="card" id="dayDetail"></div>
+</section>
+
+<!-- PROGRAMS -->
+<section class="view" id="v-programs">
+  <h1>Programs</h1>
+  <p class="mut">One app, growing with you. Premium buys <b>more</b> — never unlocks what should already be included.</p>
+  <div class="card">
+    <span class="tag free">Free forever</span>
+    <h3 style="margin-top:8px">Abs Beginner — 30 days</h3>
+    <p class="small" style="font-size:14px">The complete program: warm-ups, demos, voice coach, calendar. 10–15 min sessions. A real program you can finish, not a demo with padlocks.</p>
+    <button class="btn teal small-btn" data-go="calendar">Open Beginner calendar</button>
+  </div>
+  <div class="card">
+    <span class="tag pro">Premium</span>
+    <h3 style="margin-top:8px">Abs Intermediate — 30 days</h3>
+    <p class="small" style="font-size:14px">Harder variations up every ladder, ~20 min sessions, Month 2+ generated programs and monthly themed drops.</p>
+    <button class="btn ghost small-btn premiumBtn">See Premium</button>
+  </div>
+  <div class="card">
+    <span class="tag pro">Premium</span>
+    <h3 style="margin-top:8px">Abs Advanced — 30 days</h3>
+    <p class="small" style="font-size:14px">Hardest variations <b>and</b> longer holds — the advanced signature. ~30 min sessions, shorter rests.</p>
+    <button class="btn ghost small-btn premiumBtn">See Premium</button>
+  </div>
+  <div class="card prog" data-go="kettlebell">
+    <div class="ic">🏋️</div>
+    <div><h3>Kettlebell track</h3><div class="small">Hinge onboarding + Week 1 free; full track in Premium.</div></div>
+    <div class="go">›</div>
+  </div>
+</section>
+
+<!-- KETTLEBELL -->
+<section class="view" id="v-kettlebell">
+  <h1>Kettlebell</h1>
+  <p class="mut">Single-bell, form first. Same calendar, same streak as core.</p>
+  <div class="note"><b>Stop rule, every session:</b> form breaks, the set is over. Back rounds, grip slips, bell path wanders — stop, rest, go lighter next set.</div>
+  <div class="card">
+    <span class="tag free">Free · Start here</span>
+    <h3 style="margin-top:8px">Learn the hinge</h3>
+    <p class="small" style="font-size:14px">Deadlift pattern, hinge vs. squat, and the swing as a hinge with a float — with your lightest bell setting, before any swing is programmed.</p>
+    <button class="btn teal small-btn" id="hingeBtn">Open hinge onboarding</button>
+  </div>
+  <div class="card">
+    <h3>Your bell</h3>
+    <p class="small">Plans prescribe a weight per exercise inside your range — never assume a specific bell.</p>
+    <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr .8fr;gap:8px;margin-top:10px">
+      <div><label class="f" for="bellType">Type</label>
+        <select id="bellType" style="width:100%"><option value="adjustable">Adjustable</option><option value="fixed">Fixed</option></select></div>
+      <div><label class="f" for="bellMin">Lightest (lb)</label><input type="number" id="bellMin" min="5" max="100" step="1" style="width:100%"></div>
+      <div><label class="f" for="bellMax">Heaviest (lb)</label><input type="number" id="bellMax" min="5" max="150" step="1" style="width:100%"></div>
+      <div><label class="f" for="bellStep">Step (lb)</label><input type="number" id="bellStep" min="1" max="25" step="1" style="width:100%"></div>
+    </div>
+    <p class="small" id="bellLine" style="margin-top:10px"></p>
+  </div>
+  <h2>Beginner — Week 1 <span class="tag free">Free</span></h2>
+  <div id="kbWeek"></div>
+  <p class="small">Full 30-day kettlebell plans at all levels are part of Premium. Check with a physician before beginning; stop if you feel pain.</p>
+</section>
+
+</div>
+
+<nav><div class="in">
+  <button data-go="home" class="on"><span class="ni">🏠</span>Today</button>
+  <button data-go="calendar"><span class="ni">🗓️</span>Calendar</button>
+  <button data-go="programs"><span class="ni">⭐</span>Programs</button>
+  <button data-go="kettlebell"><span class="ni"><svg width="25" height="25" viewBox="4.4 0.6 15.2 23.4" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5.6 13V8a6.4 6.4 0 0 1 12.8 0v5Z M8.6 13V8.4a3.4 3.4 0 0 1 6.8 0V13Z"/><circle cx="12" cy="16.9" r="6.5" fill="currentColor"/></svg></span>Kettlebell</button>
+</div></nav>
+
+<!-- PLAYER -->
+<div id="player"><div class="pin">
+  <div class="pbar"><i id="pFill"></i></div>
+  <div class="phase" id="phaseLabel">Get ready</div>
+  <h2 id="moveName">—</h2>
+  <p id="cue"></p>
+  <div class="stage"><svg id="fig" viewBox="0 0 320 190" role="img" aria-label="Exercise demonstration figure"></svg></div>
+  <div id="bigTime">0:00</div>
+  <div id="subTime"></div>
+  <div id="bellCard"></div>
+  <div id="nextUp"></div>
+  <div class="controls">
+    <button class="btn ghost" id="endBtn" style="flex:.7">End</button>
+    <button class="btn teal" id="pauseBtn" style="flex:1.2">⏸ Pause</button>
+    <button class="btn ghost" id="skipBtn" style="flex:.9">Skip ⏭</button>
+  </div>
+  <div class="minirow">
+    <button class="mini" id="demoTogglePlayer">🐇 Demo speed: OFF</button>
+    <button class="mini" id="musicMini">🎵 Music</button>
+    <button class="mini" id="voiceMini">🗣 Voice</button>
+  </div>
+  <p class="small" style="text-align:center">Demo speed is a prototype testing aid — it fast-forwards timers so you can judge the flow. Voice cues mute at demo speed.</p>
+</div></div>
+
+<!-- FINISH -->
+<div id="finish"><div class="pin">
+  <div class="bigcheck">✅</div>
+  <h2 style="text-align:center;font-size:28px;margin:4px 0" id="finishTitle">Session done</h2>
+  <p style="text-align:center" class="mut" id="finishLine"></p>
+  <div class="stats">
+    <div class="stat"><b id="finTime">—</b><span>Time</span></div>
+    <div class="stat"><b id="finMoves">—</b><span>Moves</span></div>
+    <div class="stat"><b id="finStreak">—</b><span>Day streak</span></div>
+  </div>
+  <h3 style="text-align:center;margin-top:14px">How did that feel?</h3>
+  <p class="small" style="text-align:center">Your answer tunes the next session — no guilt, just tuning.</p>
+  <div class="rate">
+    <button data-rate="easy">😌<br>Too easy</button>
+    <button data-rate="right">💪<br>Just right</button>
+    <button data-rate="hard">🥵<br>Too hard</button>
+  </div>
+  <p class="small" id="rateLine" style="text-align:center;min-height:20px"></p>
+  <button class="btn teal" id="finishDone" style="margin-top:10px">Done</button>
+</div></div>
+
+<!-- PAYWALL -->
+<div class="modal" id="paywall"><div class="sheet">
+  <span class="tag pro">Premium</span>
+  <h2 style="font-size:26px;margin:8px 0 4px">More programs.<br>Same honest price.</h2>
+  <p class="mut">Beginner stays free forever — the whole 30 days, warm-ups included. Premium adds Intermediate &amp; Advanced, Month 2+ generated programs, monthly drops, adaptive difficulty, and the full kettlebell track.</p>
+  <div class="price-row" style="margin:16px 0">
+    <div class="price"><span class="small"><b>MONTHLY</b></span><b>$4.99</b><span class="small">per month</span></div>
+    <div class="price best"><span class="small"><b>YEARLY · 7-DAY FREE TRIAL</b></span><b>$29.99</b><span class="small">per year — about $2.50/mo</span></div>
+  </div>
+  <p><span class="check">✓</span> Full renewal price shown up front — no surprises<br>
+     <span class="check">✓</span> Family Sharing on — one subscription for the household<br>
+     <span class="check">✓</span> No ads, anywhere, ever<br>
+     <span class="check">✓</span> No account needed · cancel anytime in Settings</p>
+  <p class="small">Half the monthly price of the category leader, none of the tricks. Holiday specials and promo days run as dated offer codes — the everyday price never moves.</p>
+  <button class="btn" id="payBtn">Start 7-day free trial</button>
+  <p class="small" style="text-align:center;margin-top:8px">Prototype preview — no real purchase here.</p>
+  <div class="row">
+    <button class="btn ghost small-btn" id="payClose">Not now</button>
+    <button class="btn ghost small-btn" id="payTerms">Terms · Privacy</button>
+  </div>
+</div></div>
+
+<!-- HINGE -->
+<div class="modal" id="hinge"><div class="sheet">
+  <span class="tag free">Free · Onboarding</span>
+  <h2 style="font-size:25px;margin:8px 0 4px">Learn the hinge</h2>
+  <p class="mut">The swing is a hinge with a float — not a squat, not a front raise. Three steps, lightest bell setting.</p>
+  <div class="stage"><svg id="hingeFig" viewBox="0 0 320 190" role="img" aria-label="Hip hinge demonstration"></svg></div>
+  <div class="move-row"><div><b>1 · Deadlift pattern</b><div class="small">Bell between your heels. Hips back, flat back, stand tall and squeeze.</div></div></div>
+  <div class="move-row"><div><b>2 · Hinge vs. squat</b><div class="small">Hips travel back like closing a car door with your hands full. Shins stay near-vertical.</div></div></div>
+  <div class="move-row"><div><b>3 · The float</b><div class="small">Snap the hips, let the bell float to chest height. Arms are ropes, not lifters.</div></div></div>
+  <div class="note"><b>Stop rule:</b> form breaks, the set is over. Back rounds, grip slips, bell path wanders — stop, rest, lighter next set.</div>
+  <button class="btn teal" id="hingePractice">▶ Practice hinge — light &amp; short</button>
+  <button class="btn ghost small-btn" id="hingeClose" style="margin-top:10px">Close</button>
+</div></div>
+
+<script>
+"use strict";
+/* Guarded storage: iOS in-app preview can throw on localStorage access. */
+var Store=(function(){var mem={},ok=false;
+  try{var k="__abs_test__";window.localStorage.setItem(k,"1");window.localStorage.removeItem(k);ok=true;}catch(e){ok=false;}
+  return{
+    get:function(k,d){try{if(ok){var v=window.localStorage.getItem(k);if(v!=null)return JSON.parse(v);}}catch(e){}
+      return (k in mem)?mem[k]:d;},
+    set:function(k,v){mem[k]=v;try{if(ok)window.localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  };})();
+
+var S={
+  settings:Store.get("abs.settings",{music:true,musicVol:55,voice:true,voiceVol:90,wrist:false}),
+  bell:Store.get("abs.bell",{type:"adjustable",min:10,max:40,step:5}),
+  done:Store.get("abs.done",{}),          /* {"abs-1":"2026-12-22", "kb-1":...} */
+  ratings:Store.get("abs.ratings",{}),
+  demo:false
+};
+function saveAll(){Store.set("abs.settings",S.settings);Store.set("abs.bell",S.bell);
+  Store.set("abs.done",S.done);Store.set("abs.ratings",S.ratings);}
+function $(id){return document.getElementById(id);}
+function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+
+
+/* ---------- Exercise library & demo poses ----------
+   Pose joints: [head,shoulder,hip,knee1,ankle1,knee2,ankle2,elbow1,hand1,elbow2,hand2]
+   Each pose is two keyframes; the figure eases between them. Optional bell:[x,y] per keyframe. */
+function J(a){return a;}
+var POSES={
+crunch:{cyc:2.6,a:J([[104,136],[126,142],[176,146],[216,106],[242,156],[204,112],[228,156],[142,152],[120,130],[150,154],[128,134]]),
+              b:J([[124,104],[140,116],[176,146],[216,106],[242,156],[204,112],[228,156],[156,128],[136,108],[162,132],[142,112]])},
+deadbug:{cyc:3.4,a:J([[98,138],[126,142],[176,146],[192,104],[194,60],[206,108],[212,64],[128,116],[126,84],[140,118],[142,88]]),
+              b:J([[98,138],[126,142],[176,146],[222,124],[262,142],[206,108],[212,64],[112,128],[82,118],[140,118],[142,88]])},
+bridge:{cyc:3,a:J([[98,140],[126,144],[176,146],[216,106],[242,156],[204,112],[228,156],[140,150],[168,154],[148,152],[176,155]]),
+              b:J([[98,140],[126,144],[178,112],[218,102],[242,156],[206,108],[228,156],[140,150],[168,154],[148,152],[176,155]])},
+marchbridge:{cyc:2.2,a:J([[98,140],[126,144],[178,112],[218,102],[242,156],[206,108],[228,156],[140,150],[168,154],[148,152],[176,155]]),
+              b:J([[98,140],[126,144],[178,112],[206,84],[196,116],[206,108],[228,156],[140,150],[168,154],[148,152],[176,155]])},
+plank:{cyc:3.6,a:J([[70,98],[96,104],[182,112],[226,132],[270,154],[222,138],[264,156],[96,138],[128,156],[104,140],[134,157]]),
+              b:J([[70,100],[96,106],[182,115],[226,134],[270,154],[222,138],[264,156],[96,138],[128,156],[104,140],[134,157]])},
+sideplank:{cyc:3.4,a:J([[84,72],[110,92],[178,118],[224,138],[268,154],[220,144],[262,156],[106,132],[132,156],[150,104],[172,116]]),
+              b:J([[84,76],[110,96],[178,124],[224,140],[268,154],[220,144],[262,156],[106,132],[132,156],[150,108],[172,120]])},
+heeltouch:{cyc:2,a:J([[104,112],[130,124],[176,146],[216,106],[242,156],[204,112],[228,156],[146,140],[196,150],[152,144],[170,148]]),
+              b:J([[112,110],[138,122],[176,146],[216,106],[242,156],[204,112],[228,156],[146,142],[172,148],[156,140],[198,150]])},
+revcrunch:{cyc:2.8,a:J([[98,138],[126,142],[176,146],[200,104],[196,62],[212,108],[210,66],[140,150],[166,154],[148,152],[174,155]]),
+              b:J([[98,138],[126,142],[172,130],[162,96],[138,78],[174,100],[152,80],[140,150],[166,154],[148,152],[174,155]])},
+legraise:{cyc:3.2,a:J([[98,138],[126,142],[176,146],[216,140],[258,152],[212,146],[250,155],[140,150],[168,154],[148,152],[176,155]]),
+              b:J([[98,138],[126,142],[176,146],[196,100],[200,56],[202,104],[208,60],[140,150],[168,154],[148,152],[176,155]])},
+flutter:{cyc:1.2,a:J([[104,120],[130,130],[176,146],[220,122],[264,108],[218,138],[260,150],[142,146],[168,154],[150,148],[176,155]]),
+              b:J([[104,120],[130,130],[176,146],[220,140],[262,152],[218,120],[262,104],[142,146],[168,154],[150,148],[176,155]])},
+twist:{cyc:2.4,a:J([[146,78],[152,104],[162,150],[206,118],[238,156],[196,126],[224,156],[128,126],[116,140],[170,124],[150,142]]),
+              b:J([[152,78],[158,104],[162,150],[206,118],[238,156],[196,126],[224,156],[142,124],[168,140],[186,122],[198,138]])},
+birddog:{cyc:3.4,a:J([[86,96],[112,104],[186,104],[192,148],[228,154],[198,150],[232,156],[110,132],[108,156],[120,132],[120,156]]),
+              b:J([[86,96],[112,104],[186,104],[192,148],[228,154],[232,104],[278,96],[84,100],[52,92],[120,132],[120,156]])},
+catcow:{cyc:3.6,a:J([[88,112],[114,110],[186,104],[192,148],[228,154],[198,150],[232,156],[112,134],[110,156],[122,134],[122,156]]),
+              b:J([[92,84],[116,98],[186,112],[192,148],[228,154],[198,150],[232,156],[112,128],[110,156],[122,128],[122,156]])},
+cobra:{cyc:3.6,a:J([[104,136],[132,142],[192,148],[232,150],[272,154],[230,154],[268,156],[128,150],[146,156],[138,152],[154,157]]),
+              b:J([[112,88],[138,112],[192,148],[232,150],[272,154],[230,154],[268,156],[126,138],[142,156],[136,140],[150,157]])},
+kneehug:{cyc:3.4,a:J([[100,132],[128,138],[176,146],[168,104],[150,124],[180,108],[164,128],[138,122],[158,110],[146,126],[168,114]]),
+              b:J([[104,128],[132,134],[176,146],[164,100],[144,118],[176,104],[158,122],[140,118],[154,104],[148,122],[164,108]])},
+superman:{cyc:3.2,a:J([[96,138],[124,142],[190,148],[232,150],[272,154],[230,154],[268,156],[104,124],[70,112],[112,130],[80,122]]),
+              b:J([[96,128],[124,134],[190,144],[232,140],[272,128],[230,146],[268,136],[104,116],[70,100],[112,122],[80,110]])},
+climber:{cyc:1.4,a:J([[70,98],[96,104],[182,112],[150,128],[196,150],[226,132],[270,154],[96,138],[128,156],[104,140],[134,157]]),
+              b:J([[70,98],[96,104],[182,112],[226,132],[270,154],[152,126],[198,148],[96,138],[128,156],[104,140],[134,157]])},
+kbdeadlift:{cyc:3.2,bell:[[158,122],[162,146]],
+  a:J([[160,36],[160,62],[160,106],[162,132],[160,158],[172,132],[174,158],[158,88],[158,110],[170,88],[168,110]]),
+  b:J([[120,68],[142,82],[188,98],[178,130],[168,158],[190,130],[182,158],[150,114],[160,134],[160,116],[168,134]])},
+kbgoblet:{cyc:3,bell:[[160,82],[158,102]],
+  a:J([[160,36],[160,62],[160,106],[162,132],[160,158],[174,132],[176,158],[140,84],[154,76],[182,84],[168,76]]),
+  b:J([[156,58],[158,84],[180,124],[142,128],[146,158],[188,130],[192,158],[138,106],[152,96],[180,106],[166,96]])},
+kbhalo:{cyc:2.8,bell:[[128,40],[192,40]],
+  a:J([[160,36],[160,62],[160,106],[162,132],[160,158],[174,132],[176,158],[126,66],[126,48],[150,70],[136,52]]),
+  b:J([[160,36],[160,62],[160,106],[162,132],[160,158],[174,132],[176,158],[172,70],[186,52],[196,66],[196,48]])},
+kbcarry:{cyc:1.6,bell:[[198,138],[198,138]],
+  a:J([[160,36],[160,62],[160,106],[148,132],[140,158],[178,128],[192,152],[150,88],[146,112],[182,88],[196,114]]),
+  b:J([[160,36],[160,62],[160,106],[178,128],[192,152],[148,132],[140,158],[150,88],[146,112],[182,88],[196,114]])},
+kbswing:{cyc:1.8,bell:[[150,142],[92,88]],
+  a:J([[120,68],[142,82],[188,98],[178,130],[168,158],[190,130],[182,158],[150,114],[150,132],[160,116],[158,132]]),
+  b:J([[158,36],[158,62],[158,106],[160,132],[158,158],[172,132],[174,158],[138,80],[102,84],[146,86],[110,90]])}
+};
+var EX={
+catcow:{n:"Cat-Cow",pose:"catcow",cue:"Slow waves through your back. Breathe out as you round, in as you dip."},
+deadbug:{n:"Dead Bug",pose:"deadbug",cue:"Low back pressed gently into the floor. Move slow — no rocking."},
+marchbridge:{n:"Marching Bridge",pose:"marchbridge",cue:"Hips up and level. Lift one foot at a time without tipping."},
+crunch:{n:"Abdominal Crunch",pose:"crunch",cue:"Eyes to the ceiling, chin off your chest. Small lift, slow lower."},
+crosscrunch:{n:"Cross-Arm Crunch",pose:"crunch",cue:"Arms crossed on your chest. Eyes to the ceiling, chin off your chest."},
+plank:{n:"Forearm Plank",pose:"plank",cue:"Elbows under shoulders, one long line head to heels. Breathe steady."},
+heeltouch:{n:"Heel Touches",pose:"heeltouch",cue:"Shoulders just off the floor. Reach side to side, hips still."},
+bridge:{n:"Glute Bridge",pose:"bridge",cue:"Push through your heels, squeeze at the top, lower slow."},
+revcrunch:{n:"Reverse Crunch",pose:"revcrunch",cue:"Curl your hips off the floor — knees travel toward your chest, not your face."},
+legraise:{n:"Bent-Knee Leg Raise",pose:"legraise",cue:"Heels down slow. If your back arches, bend your knees more."},
+flutter:{n:"Flutter Kicks",pose:"flutter",cue:"Small, quick kicks. Low back stays pressed down."},
+twist:{n:"Russian Twist",pose:"twist",cue:"Tall chest, turn your ribs — not just your arms. Slow and controlled."},
+sideplank:{n:"Side Plank",pose:"sideplank",cue:"Forearm down, hips stacked and lifted. Knees down is a fine option."},
+birddog:{n:"Bird Dog",pose:"birddog",cue:"Reach long, opposite arm and leg. Hips level, no wobble."},
+superman:{n:"Superman Hold",pose:"superman",cue:"Lift arms and legs a little, look at the floor, breathe."},
+climber:{n:"Slow Mountain Climber",pose:"climber",cue:"Forearms down, drive one knee in at a time. Hips stay level."},
+cobra:{n:"Cobra Stretch",pose:"cobra",cue:"Press up gently, hips down. Only as high as feels good."},
+kneehug:{n:"Knee Hugs",pose:"kneehug",cue:"Hug both knees in, rock gently side to side. Let your back relax."},
+kbdeadlift:{n:"Kettlebell Deadlift",pose:"kbdeadlift",cue:"Hips back, flat back, bell between your heels. Stand tall and squeeze."},
+kbgoblet:{n:"Goblet Squat",pose:"kbgoblet",cue:"Bell at your chest, elbows down. Sit between your heels, chest tall."},
+kbhalo:{n:"Halo",pose:"kbhalo",cue:"Circle the bell slowly around your head. Ribs down, glutes tight."},
+kbcarry:{n:"Farmer's Carry",pose:"kbcarry",cue:"Tall and level, grip hard, walk slow. Switch sides halfway."},
+kbswing:{n:"Two-Hand Swing",pose:"kbswing",cue:"Hinge and snap — the bell floats. Arms are ropes, not lifters."}
+};
+function set(ex,dur){return{ex:ex,dur:dur};}
+function reps(ex,n,pace){return{ex:ex,reps:n,pace:pace||2.4,dur:n*(pace||2.4)};}
+function kbset(ex,n,lb,pace){var s=reps(ex,n,pace||3);s.lb=lb;return s;}
+function kbtime(ex,dur,lb){var s=set(ex,dur);s.lb=lb;return s;}
+
+/* ---------- Beginner program ---------- */
+var REST_DAYS={4:1,8:1,12:1,16:1,20:1,24:1,28:1};
+function focusFor(day){var t=0;for(var d=1;d<=day;d++)if(!REST_DAYS[d])t++;return "ABC"[(t-1)%3];}
+var FOCUS_NAME={A:"Crunch + plank",B:"Lower abs + back",C:"Obliques + full core"};
+var POOLS={
+A:[["crunch",30],["plank",25],["crosscrunch",12,"r"],["bridge",30],["heeltouch",30],["plank",40]],
+B:[["deadbug",30],["revcrunch",12,"r"],["bridge",30],["legraise",30],["birddog",30],["superman",25]],
+C:[["heeltouch",30],["twist",12,"r"],["sideplank",20],["climber",30],["sideplank",20],["plank",35]]};
+function absSession(day){
+  var f=focusFor(day),scale=Math.min(1.3,1+day*.01),sets=[];
+  sets.push(set("catcow",30),set("deadbug",30),set("marchbridge",30));
+  var pool=POOLS[f],occ=0;
+  for(var d=1;d<day;d++)if(!REST_DAYS[d]&&focusFor(d)===f)occ++;
+  var off=(occ*2)%pool.length;
+  for(var i=0;i<pool.length;i++){var m=pool[(i+off)%pool.length];
+    if(m[2]==="r")sets.push(reps(m[0],Math.round(m[1]*scale)));
+    else sets.push(set(m[0],Math.round(m[1]*scale/5)*5));}
+  sets.push(set("cobra",30),set("kneehug",30));
+  return{key:"abs-"+day,title:"Day "+day+" — Focus "+f,sub:FOCUS_NAME[f],sets:sets,rest:25,kind:"abs"};
+}
+function restSession(day){
+  return{key:"rest-"+day,title:"Day "+day+" — Rest day stretch",sub:"Optional, gentle, no penalty either way",
+    sets:[set("catcow",40),set("cobra",40),set("kneehug",40),set("deadbug",30)],rest:10,kind:"abs",noMark:true};
+}
+function currentDay(){for(var d=1;d<=30;d++){if(REST_DAYS[d])continue;if(!S.done["abs-"+d])return d;}return 30;}
+
+/* ---------- Kettlebell ---------- */
+function snapLb(v){var b=S.bell;v=Math.max(b.min,Math.min(b.max,v));
+  if(b.type==="fixed")return b.min;
+  var s=Math.max(1,b.step||5);return Math.max(b.min,Math.min(b.max,b.min+Math.round((v-b.min)/s)*s));}
+function lbAt(frac){return snapLb(S.bell.min+frac*(S.bell.max-S.bell.min));}
+function kbSessions(){return[
+ {key:"kb-1",title:"KB Day 1 — Hinge foundations",sub:"Deadlift + carry · grouped by weight",
+  sets:[kbset("kbdeadlift",8,lbAt(.45)),kbset("kbdeadlift",8,lbAt(.45)),
+        kbtime("kbcarry",40,lbAt(.6)),kbtime("kbcarry",40,lbAt(.6)),
+        kbset("kbdeadlift",6,lbAt(.45))],rest:40,kind:"kb"},
+ {key:"kb-2",title:"KB Day 2 — Squat & halo",sub:"Goblet squat, halo, deadlift",
+  sets:[kbset("kbhalo",6,lbAt(0),3.4),kbset("kbgoblet",8,lbAt(.35)),
+        kbset("kbgoblet",8,lbAt(.35)),kbset("kbdeadlift",8,lbAt(.45)),
+        kbtime("kbcarry",40,lbAt(.6))],rest:40,kind:"kb"},
+ {key:"kb-3",title:"KB Day 3 — Swing intro",sub:"First swings, light and crisp",
+  sets:[kbset("kbdeadlift",6,lbAt(.45)),kbset("kbswing",10,lbAt(.4),1.8),
+        kbset("kbswing",10,lbAt(.4),1.8),kbset("kbgoblet",8,lbAt(.35)),
+        kbtime("kbcarry",40,lbAt(.6))],rest:45,kind:"kb"}];}
+function hingeSession(){return{key:"kb-hinge",title:"Hinge practice",sub:"Light and short — pattern first",
+  sets:[kbset("kbdeadlift",6,lbAt(0)),kbset("kbdeadlift",6,lbAt(0)),kbtime("kbcarry",30,lbAt(.25))],
+  rest:30,kind:"kb",noMark:true};}
+function nominalSecs(sess){var t=0;sess.sets.forEach(function(s,i){t+=5+s.dur+(i<sess.sets.length-1?sess.rest:0);});
+  return t+(sess.kind==="kb"?8:0);}
+
+/* ---------- Animated demo figure ---------- */
+function figSVG(svg){
+  svg.innerHTML=
+   '<rect x="30" y="150" width="260" height="9" rx="4.5" fill="#ffd9a8"/>'+
+   '<line x1="8" y1="160" x2="312" y2="160" stroke="#f0d7ae" stroke-width="3" stroke-linecap="round"/>'+
+   '<g stroke-linecap="round" fill="none">'+
+   '<path class="f-leg2" stroke="#6fc7ae" stroke-width="10"/>'+
+   '<path class="f-arm2" stroke="#6fc7ae" stroke-width="9"/>'+
+   '<path class="f-torso" stroke="#00b386" stroke-width="16"/>'+
+   '<path class="f-leg1" stroke="#14365d" stroke-width="10"/>'+
+   '<path class="f-arm1" stroke="#14365d" stroke-width="9"/></g>'+
+   '<circle class="f-head" r="14" fill="#e8b08a"/>'+
+   '<path class="f-hair" fill="#5b4632"/>'+
+   '<g class="f-bell" style="display:none"><path class="f-bellh" fill="none" stroke="#37474f" stroke-width="5"/>'+
+   '<circle class="f-bellb" r="13" fill="#37474f"/><circle class="f-belld" r="4" fill="#ffb703"/></g>';
+  return{svg:svg,leg1:svg.querySelector(".f-leg1"),leg2:svg.querySelector(".f-leg2"),
+    arm1:svg.querySelector(".f-arm1"),arm2:svg.querySelector(".f-arm2"),
+    torso:svg.querySelector(".f-torso"),head:svg.querySelector(".f-head"),
+    hair:svg.querySelector(".f-hair"),bell:svg.querySelector(".f-bell"),
+    bellh:svg.querySelector(".f-bellh"),bellb:svg.querySelector(".f-bellb"),belld:svg.querySelector(".f-belld")};
+}
+function lerp(a,b,t){return a+(b-a)*t;}
+function drawFig(F,poseName,elapsed){
+  var p=POSES[poseName]||POSES.plank;
+  var t=(Math.sin(2*Math.PI*(elapsed/p.cyc)-Math.PI/2)+1)/2;
+  var j=[];for(var i=0;i<11;i++)j.push([lerp(p.a[i][0],p.b[i][0],t),lerp(p.a[i][1],p.b[i][1],t)]);
+  function path(el,pts){el.setAttribute("d","M"+pts.map(function(q){return q[0].toFixed(1)+" "+q[1].toFixed(1);}).join(" L"));}
+  path(F.leg2,[j[2],j[5],j[6]]);path(F.arm2,[j[1],j[9],j[10]]);
+  path(F.torso,[j[1],j[2]]);path(F.leg1,[j[2],j[3],j[4]]);path(F.arm1,[j[1],j[7],j[8]]);
+  F.head.setAttribute("cx",j[0][0]);F.head.setAttribute("cy",j[0][1]);
+  F.hair.setAttribute("d","M"+(j[0][0]-14)+" "+j[0][1]+" A14 14 0 0 1 "+(j[0][0]+14)+" "+j[0][1]+" L"+(j[0][0]+10)+" "+(j[0][1]-6)+" A11 11 0 0 0 "+(j[0][0]-10)+" "+(j[0][1]-6)+" Z");
+  if(p.bell){var bx=lerp(p.bell[0][0],p.bell[1][0],t),by=lerp(p.bell[0][1],p.bell[1][1],t);
+    F.bell.style.display="";F.bellb.setAttribute("cx",bx);F.bellb.setAttribute("cy",by);
+    F.belld.setAttribute("cx",bx);F.belld.setAttribute("cy",by);
+    F.bellh.setAttribute("d","M"+(bx-10)+" "+(by-8)+" A12 12 0 0 1 "+(bx+10)+" "+(by-8));
+  }else F.bell.style.display="none";
+}
+var playerFig=figSVG($("fig")),hingeFig=figSVG($("hingeFig"));
+
+/* ---------- Voice (speechSynthesis, guarded) ---------- */
+var Voice={ok:("speechSynthesis" in window),duckTimer:null,
+  speak:function(text){
+    if(!S.settings.voice||S.demo||!this.ok||!text)return;
+    try{
+      window.speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(text);
+      u.rate=1.02;u.volume=Math.max(0,Math.min(1,S.settings.voiceVol/100));
+      var vs=window.speechSynthesis.getVoices();
+      for(var i=0;i<vs.length;i++){if(/^en[-_]/i.test(vs[i].lang)&&/female|samantha|zira|google us english/i.test(vs[i].name)){u.voice=vs[i];break;}}
+      Music.duck(true);
+      var self=this;
+      u.onend=u.onerror=function(){Music.duck(false);};
+      window.speechSynthesis.speak(u);
+      clearTimeout(this.duckTimer);
+      this.duckTimer=setTimeout(function(){Music.duck(false);},Math.max(1500,text.length*95));
+    }catch(e){Music.duck(false);}
+  },
+  stop:function(){try{if(this.ok)window.speechSynthesis.cancel();}catch(e){}Music.duck(false);}
+};
+
+/* ---------- Procedural upbeat music (WebAudio, starts on user gesture) ---------- */
+var Music={ctx:null,gain:null,timer:null,step:0,nextT:0,playing:false,ducked:false,
+  chords:[[261.6,329.6,392],[392,493.9,587.3],[440,523.3,659.3],[349.2,440,523.3]], /* C G Am F */
+  roots:[130.8,98,110,87.3],
+  ensure:function(){
+    if(this.ctx)return true;
+    try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+      this.ctx=new AC();this.gain=this.ctx.createGain();this.gain.connect(this.ctx.destination);
+      this.applyVol();return true;}catch(e){return false;}
+  },
+  applyVol:function(){if(this.gain)this.gain.gain.value=(S.settings.musicVol/100)*0.42*(this.ducked?0.28:1);},
+  duck:function(on){this.ducked=on;if(this.gain&&this.ctx){
+    try{this.gain.gain.cancelScheduledValues(this.ctx.currentTime);
+      this.gain.gain.linearRampToValueAtTime((S.settings.musicVol/100)*0.42*(on?0.28:1),this.ctx.currentTime+0.18);}catch(e){this.applyVol();}}},
+  note:function(freq,t,dur,type,vol){
+    var o=this.ctx.createOscillator(),g=this.ctx.createGain();
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(this.gain);o.start(t);o.stop(t+dur+0.05);},
+  hat:function(t){
+    var len=this.ctx.sampleRate*0.04,buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate),
+        d=buf.getChannelData(0);
+    for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    var src=this.ctx.createBufferSource();src.buffer=buf;
+    var f=this.ctx.createBiquadFilter();f.type="highpass";f.frequency.value=6500;
+    var g=this.ctx.createGain();g.gain.value=0.10;
+    src.connect(f);f.connect(g);g.connect(this.gain);src.start(t);},
+  schedule:function(){
+    var SPB=60/112/2; /* eighth notes at 112 bpm */
+    while(this.nextT<this.ctx.currentTime+0.35){
+      var bar=Math.floor(this.step/8)%4,beat=this.step%8,t=this.nextT;
+      if(beat%2===0)this.note(this.roots[bar],t,0.5,"triangle",0.30);
+      if(beat===4)this.note(this.roots[bar]*1.5,t,0.4,"triangle",0.20);
+      var arp=[0,1,2,1,0,1,2,1][beat];
+      this.note(this.chords[bar][arp]*2,t,0.28,"sine",0.13);
+      if(beat%2===1)this.hat(t);
+      this.step++;this.nextT+=SPB;
+    }},
+  start:function(){
+    if(!S.settings.music||this.playing)return;
+    if(!this.ensure())return;
+    try{this.ctx.resume();}catch(e){}
+    this.applyVol();this.playing=true;this.step=0;this.nextT=this.ctx.currentTime+0.06;
+    var self=this;this.schedule();
+    this.timer=setInterval(function(){self.schedule();},120);},
+  stop:function(){this.playing=false;if(this.timer)clearInterval(this.timer);this.timer=null;},
+  suspend:function(){if(this.ctx)try{this.ctx.suspend();}catch(e){}},
+  resume:function(){if(this.ctx&&this.playing)try{this.ctx.resume();}catch(e){}},
+  beep:function(freq){ /* count-in beep, works even with music off */
+    if(!S.settings.voice&&!S.settings.music)return;
+    if(!this.ensure())return;
+    try{this.ctx.resume();}catch(e){}
+    var o=this.ctx.createOscillator(),g=this.ctx.createGain(),t=this.ctx.currentTime;
+    o.type="sine";o.frequency.value=freq||880;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.18,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.22);
+    o.connect(g);g.connect(this.ctx.destination);o.start(t);o.stop(t+0.25);}
+};
+
+/* ---------- Session player ---------- */
+var P={sess:null,phases:[],idx:0,elapsed:0,totalElapsed:0,total:0,playing:false,paused:false,
+       timer:null,lastTick:0,figT:0,flags:{},endArmed:false};
+function buildPhases(sess){
+  var ph=[];
+  if(sess.kind==="kb")ph.push({kind:"intro",dur:9,set:null,
+    text:"Stop rule: form breaks, the set is over. Back rounds, grip slips, bell path wanders — stop, rest, go lighter next set."});
+  sess.sets.forEach(function(s,i){
+    ph.push({kind:"ready",dur:5,set:s,i:i});
+    ph.push({kind:"work",dur:s.dur,set:s,i:i});
+    if(i<sess.sets.length-1)ph.push({kind:"rest",dur:sess.rest,set:sess.sets[i+1],i:i+1,prev:s});
+  });
+  return ph;
+}
+function startSession(sess){
+  P.sess=sess;P.phases=buildPhases(sess);P.idx=0;P.elapsed=0;P.totalElapsed=0;
+  P.total=P.phases.reduce(function(a,p){return a+p.dur;},0);
+  P.playing=true;P.paused=false;P.endArmed=false;$("endBtn").textContent="End";
+  $("pauseBtn").textContent="⏸ Pause";
+  $("player").classList.add("on");document.body.style.overflow="hidden";
+  Music.start();
+  enterPhase(0);
+  P.lastTick=performance.now();
+  if(P.timer)clearInterval(P.timer);
+  P.timer=setInterval(tick,100);
+}
+function curPhase(){return P.phases[P.idx];}
+function phaseMove(ph){return ph&&ph.set?EX[ph.set.ex]:null;}
+function enterPhase(i){
+  P.idx=i;P.elapsed=0;P.flags={};
+  var ph=curPhase();if(!ph){finishSession();return;}
+  var mv=phaseMove(ph),next=P.sess.sets[ph.i+1];
+  var label=$("phaseLabel"),bell=$("bellCard");
+  bell.style.display="none";
+  if(ph.kind==="intro"){
+    label.textContent="Before we start";label.className="phase rest";
+    $("moveName").textContent="Form first";
+    $("cue").textContent=ph.text;
+    $("nextUp").innerHTML="First up: <b>"+EX[P.sess.sets[0].ex].n+"</b>";
+    Voice.speak(ph.text);
+  }else if(ph.kind==="ready"){
+    label.textContent="Get ready";label.className="phase";
+    $("moveName").textContent=mv.n;$("cue").textContent=mv.cue;
+    $("nextUp").innerHTML=ph.set.reps?("Target: <b>"+ph.set.reps+" reps</b>"):"";
+    if(ph.set.lb!=null){bell.style.display="block";
+      bell.textContent="🔔 Set your bell to "+ph.set.lb+" lb";}
+    Voice.speak((ph.i===0?"First up: ":"Next: ")+mv.n+". "+mv.cue+
+      (ph.set.lb!=null?" Set your bell to "+ph.set.lb+" pounds.":""));
+  }else if(ph.kind==="work"){
+    label.textContent="Go";label.className="phase";
+    $("moveName").textContent=mv.n;$("cue").textContent=mv.cue;
+    $("nextUp").innerHTML=next?("Next up: <b>"+EX[next.ex].n+"</b>"):"Last move — finish strong";
+    if(ph.set.lb!=null){bell.style.display="block";bell.textContent="🔔 Bell: "+ph.set.lb+" lb";}
+    Music.beep(1175);Voice.speak("Go.");
+  }else{ /* rest */
+    label.textContent="Rest";label.className="phase rest";
+    $("moveName").textContent="Rest";
+    $("cue").textContent="Next: "+mv.n+" — "+mv.cue;
+    $("nextUp").innerHTML="Next up: <b>"+mv.n+"</b>"+(ph.set.reps?" · "+ph.set.reps+" reps":" · "+fmt(ph.set.dur));
+    if(ph.set.lb!=null&&ph.prev&&ph.prev.lb!==ph.set.lb){
+      bell.style.display="block";bell.textContent="🔔 Set your bell to "+ph.set.lb+" lb";}
+    Voice.speak("Rest. Next up: "+mv.n+". "+mv.cue+
+      (ph.set.lb!=null&&ph.prev&&ph.prev.lb!==ph.set.lb?" Set your bell to "+ph.set.lb+" pounds.":""));
+  }
+  renderPlayer();
+}
+function tick(){
+  if(!P.playing||P.paused)return;
+  var now=performance.now(),dt=(now-P.lastTick)/1000;P.lastTick=now;
+  var speed=S.demo?10:1;
+  P.elapsed+=dt*speed;P.totalElapsed+=dt*speed;P.figT+=dt;
+  var ph=curPhase();if(!ph)return;
+  var remain=ph.dur-P.elapsed;
+  /* count-in beeps + spoken last-5 on long work sets (real speed only) */
+  if(!S.demo){
+    var sec=Math.ceil(remain);
+    if(ph.kind==="ready"&&sec<=3&&sec>=1&&!P.flags["b"+sec]){P.flags["b"+sec]=1;Music.beep(880);}
+    if(ph.kind==="work"&&ph.dur>=20&&sec<=5&&sec>=1&&!P.flags["c"+sec]){
+      P.flags["c"+sec]=1;Voice.speak(String(sec));}
+    if(ph.kind==="work"&&ph.dur>=25&&!P.flags.half&&P.elapsed>=ph.dur/2){
+      P.flags.half=1;Voice.speak("Halfway.");}
+  }
+  if(remain<=0){enterPhase(P.idx+1);return;}
+  renderPlayer();
+}
+function renderPlayer(){
+  var ph=curPhase();if(!ph)return;
+  var remain=Math.max(0,ph.dur-P.elapsed);
+  if(ph.kind==="work"&&ph.set.reps){
+    var count=Math.min(ph.set.reps,Math.floor(P.elapsed/ph.set.pace)+1);
+    $("bigTime").textContent=count+" / "+ph.set.reps;
+    $("subTime").textContent="reps · steady pace"+(ph.set.lb!=null?" · "+ph.set.lb+" lb":"");
+  }else if(ph.kind==="intro"){
+    $("bigTime").textContent="✋";$("subTime").textContent="Skip when you're ready";
+  }else{
+    $("bigTime").textContent=fmt(Math.ceil(remain));
+    $("subTime").textContent=ph.kind==="work"?(ph.set.lb!=null?ph.set.lb+" lb · ":"")+"keep going":
+      ph.kind==="ready"?"get into position":"breathe · shake it out";
+  }
+  $("pFill").style.width=Math.min(100,(P.totalElapsed/P.total)*100)+"%";
+}
+function stopPlayer(){
+  P.playing=false;if(P.timer)clearInterval(P.timer);P.timer=null;
+  Voice.stop();Music.stop();
+  $("player").classList.remove("on");document.body.style.overflow="";
+}
+function streak(){
+  var days={};Object.keys(S.done).forEach(function(k){days[S.done[k]]=1;});
+  var n=0,d=new Date();
+  function key(x){return x.getFullYear()+"-"+("0"+(x.getMonth()+1)).slice(-2)+"-"+("0"+x.getDate()).slice(-2);}
+  if(!days[key(d)])d.setDate(d.getDate()-1);
+  while(days[key(d)]){n++;d.setDate(d.getDate()-1);}
+  return n;
+}
+function finishSession(){
+  var sess=P.sess;stopPlayer();
+  if(!sess.noMark)S.done[sess.key]=todayStr();
+  saveAll();
+  $("finishTitle").textContent=sess.title.split(" — ")[0]+" done 🎉";
+  $("finishLine").textContent=S.demo?"Demo-speed run — timers were fast-forwarded for testing.":
+    "Calendar checked. The plan waits for you tomorrow.";
+  $("finTime").textContent=fmt(nominalSecs(sess));
+  $("finMoves").textContent=sess.sets.length;
+  $("finStreak").textContent=streak();
+  $("rateLine").textContent="";
+  document.querySelectorAll(".rate button").forEach(function(b){
+    b.classList.toggle("sel",S.ratings[sess.key]===b.dataset.rate);});
+  $("finish").classList.add("on");document.body.style.overflow="hidden";
+  Voice.speak("Session complete. Nice work.");
+  renderAll();
+}
+$("pauseBtn").addEventListener("click",function(){
+  if(!P.playing)return;
+  P.paused=!P.paused;P.lastTick=performance.now();
+  this.textContent=P.paused?"▶ Resume":"⏸ Pause";
+  if(P.paused){Voice.stop();Music.suspend();}
+  else{Music.resume();if(S.settings.music)Music.start();}
+});
+$("skipBtn").addEventListener("click",function(){if(P.playing){P.paused=false;
+  $("pauseBtn").textContent="⏸ Pause";Music.resume();enterPhase(P.idx+1);}});
+$("endBtn").addEventListener("click",function(){
+  if(!P.endArmed){P.endArmed=true;this.textContent="Tap again to end";
+    var b=this;setTimeout(function(){P.endArmed=false;b.textContent="End";},3000);return;}
+  stopPlayer();renderAll();});
+document.querySelectorAll(".rate button").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll(".rate button").forEach(function(x){x.classList.remove("sel");});
+    b.classList.add("sel");
+    if(P.sess){S.ratings[P.sess.key]=b.dataset.rate;saveAll();}
+    $("rateLine").textContent=b.dataset.rate==="easy"?"Noted — next session steps up a rung.":
+      b.dataset.rate==="hard"?"Noted — next session eases back. That's the plan working.":
+      "Perfect — next session builds right from here.";
+  });});
+$("finishDone").addEventListener("click",function(){
+  $("finish").classList.remove("on");document.body.style.overflow="";renderAll();});
+
+/* ---------- Rendering ---------- */
+var selDay=null;
+function moveChips(sess){
+  var seen={},out=[];
+  sess.sets.forEach(function(s){if(!seen[s.ex]){seen[s.ex]=1;out.push(EX[s.ex].n);}});
+  return out;
+}
+function renderHome(){
+  var day=currentDay(),sess=absSession(day);
+  $("dateLine").textContent=new Date().toLocaleDateString(undefined,
+    {weekday:"long",month:"long",day:"numeric"});
+  $("todayTitle").textContent="Day "+day+" — Focus "+focusFor(day);
+  $("todaySub").textContent=FOCUS_NAME[focusFor(day)]+" · about "+Math.round(nominalSecs(sess)/60)+
+    " min · warm-up + cool-down included"+(S.done["abs-"+day]?" · done ✓":"");
+  $("todayChips").innerHTML=moveChips(sess).slice(0,6).map(function(n){
+    return '<span class="chip">'+n+"</span>";}).join("");
+  var doneCount=Object.keys(S.done).length,absDone=0;
+  for(var d=1;d<=30;d++)if(S.done["abs-"+d])absDone++;
+  $("statSessions").textContent=doneCount;
+  $("statStreak").textContent=streak();
+  $("streakPill").textContent="🔥 "+streak()+"-day streak";
+  $("statDay").textContent=day+"/30";
+  $("progBar").style.width=(absDone/23*100)+"%";
+  $("progLine").textContent=absDone===0?
+    "Beginner is the complete program, free forever — finish it and the next month steps up.":
+    absDone+" of 23 training days done. Rest days don't break anything.";
+  $("startToday").onclick=function(){startSession(absSession(currentDay()));};
+}
+function renderCalendar(){
+  var day=currentDay(),grid=$("calGrid");grid.innerHTML="";
+  for(var d=1;d<=30;d++){
+    (function(d){
+      var b=document.createElement("button");b.className="day";
+      if(REST_DAYS[d]){b.classList.add("rest");b.innerHTML="<b>"+d+"</b><span>🌙 REST</span>";}
+      else{var f=focusFor(d);
+        b.innerHTML="<b>"+d+'</b><span class="f'+f+'">'+f+(S.done["abs-"+d]?" ✓":"")+"</span>";
+        if(S.done["abs-"+d])b.classList.add("done");}
+      if(d===day&&!REST_DAYS[d])b.classList.add("today");
+      if(d===selDay)b.classList.add("sel");
+      b.addEventListener("click",function(){selDay=d;renderCalendar();});
+      grid.appendChild(b);
+    })(d);
+  }
+  var d=selDay||day,el=$("dayDetail");
+  if(REST_DAYS[d]){
+    el.innerHTML="<h3>Day "+d+" — Rest 🌙</h3><p class='small' style='font-size:14px'>Recovery is part of the program. "+
+      "Want to move anyway? A gentle stretch, no streak pressure.</p>"+
+      "<button class='btn ghost small-btn' id='restStart'>Optional rest-day stretch · ~3 min</button>";
+    $("restStart").onclick=function(){startSession(restSession(d));};
+  }else{
+    var sess=absSession(d);
+    el.innerHTML="<h3>Day "+d+" — Focus "+focusFor(d)+" · "+FOCUS_NAME[focusFor(d)]+"</h3>"+
+      "<p class='small' style='font-size:14px'>About "+Math.round(nominalSecs(sess)/60)+" min · "+
+      sess.sets.length+" moves · warm-up &amp; cool-down included"+
+      (S.done["abs-"+d]?" · <b>done ✓</b>":"")+"</p>"+
+      sess.sets.map(function(s){return "<div class='move-row'><div>"+EX[s.ex].n+
+        "</div><div class='mut'>"+(s.reps?s.reps+" reps":fmt(s.dur))+"</div></div>";}).join("")+
+      "<button class='btn teal small-btn' id='dayStart' style='margin-top:12px'>▶ Start Day "+d+"</button>";
+    $("dayStart").onclick=function(){startSession(absSession(d));};
+  }
+}
+function renderKB(){
+  var b=S.bell;
+  $("bellType").value=b.type;$("bellMin").value=b.min;$("bellMax").value=b.max;$("bellStep").value=b.step;
+  $("bellLine").textContent=b.type==="adjustable"?
+    "Adjustable "+b.min+"–"+b.max+" lb in "+b.step+" lb steps. Sessions group sets by weight, so you change the dial at most 2–3 times.":
+    "Fixed "+b.min+" lb bell. Every set prescribes "+b.min+" lb; progression adds reps first.";
+  var wrap=$("kbWeek");wrap.innerHTML="";
+  kbSessions().forEach(function(sess){
+    var card=document.createElement("div");card.className="card";
+    var weights=[];sess.sets.forEach(function(s){if(weights.indexOf(s.lb)<0)weights.push(s.lb);});
+    card.innerHTML="<h3>"+sess.title+(S.done[sess.key]?" ✓":"")+"</h3>"+
+      "<p class='small' style='font-size:14px'>"+sess.sub+" · about "+Math.round(nominalSecs(sess)/60)+" min</p>"+
+      sess.sets.map(function(s){return "<div class='move-row'><div>"+EX[s.ex].n+
+        "</div><div class='mut'>"+(s.reps?s.reps+" reps":fmt(s.dur))+" · <b>"+s.lb+" lb</b></div></div>";}).join("")+
+      "<p class='small'>Bell settings this session: "+weights.join(" → ")+" lb</p>"+
+      "<button class='btn teal small-btn' style='margin-top:8px'>▶ Start session</button>";
+    card.querySelector("button").onclick=function(){startSession(sess);};
+    wrap.appendChild(card);
+  });
+}
+function syncSettings(){
+  var s=S.settings;
+  $("musicTgl").classList.toggle("on",s.music);
+  $("voiceTgl").classList.toggle("on",s.voice);
+  $("wristTgl").classList.toggle("on",s.wrist);
+  $("musicVol").value=s.musicVol;$("voiceVol").value=s.voiceVol;
+  $("musicMini").classList.toggle("on",s.music);
+  $("voiceMini").classList.toggle("on",s.voice);
+  var demoTxt="🐇 "+(S.demo?"Demo speed: ON (10×)":"Demo speed: OFF");
+  $("demoToggleHome").textContent="🐇 Prototype "+(S.demo?"demo speed: ON (10×)":"demo speed: OFF");
+  $("demoToggleHome").classList.toggle("on",S.demo);
+  $("demoTogglePlayer").textContent=demoTxt;
+  $("demoTogglePlayer").classList.toggle("on",S.demo);
+}
+function renderAll(){renderHome();renderCalendar();renderKB();syncSettings();}
+
+/* ---------- Navigation & wiring ---------- */
+function go(view){
+  document.querySelectorAll(".view").forEach(function(v){v.classList.remove("on");});
+  $("v-"+view).classList.add("on");
+  document.querySelectorAll("nav button").forEach(function(b){
+    b.classList.toggle("on",b.dataset.go===view);});
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("[data-go]").forEach(function(el){
+  el.addEventListener("click",function(){go(el.dataset.go);});});
+function openPaywall(){$("paywall").classList.add("on");}
+$("premiumCard").addEventListener("click",openPaywall);
+document.querySelectorAll(".premiumBtn").forEach(function(b){b.addEventListener("click",openPaywall);});
+$("payClose").addEventListener("click",function(){$("paywall").classList.remove("on");});
+$("payBtn").addEventListener("click",function(){
+  this.textContent="Prototype — no purchase taken ✓";
+  var b=this;setTimeout(function(){b.textContent="Start 7-day free trial";},2600);});
+$("payTerms").addEventListener("click",function(){
+  this.textContent="Terms · Privacy (in full app)";});
+$("hingeBtn").addEventListener("click",function(){$("hinge").classList.add("on");});
+$("hingeClose").addEventListener("click",function(){$("hinge").classList.remove("on");});
+$("hingePractice").addEventListener("click",function(){
+  $("hinge").classList.remove("on");startSession(hingeSession());});
+["paywall","hinge"].forEach(function(id){
+  $(id).addEventListener("click",function(e){if(e.target===this)this.classList.remove("on");});});
+
+function toggleDemo(){S.demo=!S.demo;if(S.demo)Voice.stop();syncSettings();}
+$("demoToggleHome").addEventListener("click",toggleDemo);
+$("demoTogglePlayer").addEventListener("click",toggleDemo);
+$("musicTgl").addEventListener("click",function(){
+  S.settings.music=!S.settings.music;saveAll();syncSettings();
+  if(!S.settings.music)Music.stop();else if(P.playing&&!P.paused)Music.start();});
+$("voiceTgl").addEventListener("click",function(){
+  S.settings.voice=!S.settings.voice;saveAll();syncSettings();
+  if(!S.settings.voice)Voice.stop();});
+$("wristTgl").addEventListener("click",function(){
+  S.settings.wrist=!S.settings.wrist;saveAll();syncSettings();});
+$("musicVol").addEventListener("input",function(){
+  S.settings.musicVol=+this.value;saveAll();Music.applyVol();});
+$("voiceVol").addEventListener("input",function(){
+  S.settings.voiceVol=+this.value;saveAll();});
+$("musicMini").addEventListener("click",function(){$("musicTgl").click();});
+$("voiceMini").addEventListener("click",function(){$("voiceTgl").click();});
+["bellType","bellMin","bellMax","bellStep"].forEach(function(id){
+  $(id).addEventListener("change",function(){
+    S.bell={type:$("bellType").value,
+      min:Math.max(5,+$("bellMin").value||10),
+      max:Math.max(5,+$("bellMax").value||40),
+      step:Math.max(1,+$("bellStep").value||5)};
+    if(S.bell.max<S.bell.min)S.bell.max=S.bell.min;
+    saveAll();renderKB();});});
+
+/* figure animation loop (player + hinge sheet) */
+var figStart=performance.now();
+(function loop(now){
+  var t=((now||performance.now())-figStart)/1000;
+  if($("player").classList.contains("on")){
+    var ph=curPhase(),mv=phaseMove(ph);
+    drawFig(playerFig,mv?mv.pose:"kbdeadlift",P.paused?P.figT:t);
+  }
+  if($("hinge").classList.contains("on"))drawFig(hingeFig,"kbdeadlift",t);
+  requestAnimationFrame(loop);
+})();
+
+renderAll();
+</script>
+</body>
+</html>
