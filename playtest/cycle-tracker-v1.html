@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cycle Tracker — Prototype v1</title>
+<style>
+:root{
+  --bg:#f6f3ec; --card:#fffdf8; --ink:#33302a; --mut:#7a7264; --line:#e3dccb;
+  --sage:#6d8f71; --sage-d:#4c6e52; --sage-soft:#e4ecdf;
+  --clay:#c47b58; --clay-d:#a35f3e; --clay-soft:#f6e3d7;
+  --plum:#6b5b73; --plum-soft:#e9e2ee;
+  --gold:#c9a227; --gold-soft:#f4ecd2;
+  --danger:#b0483e; --rad:18px;
+  --shadow:0 3px 0 rgba(51,48,42,.06);
+}
+html[data-theme="dark"]{
+  --bg:#1d1c18; --card:#2a2924; --ink:#ece7db; --mut:#a89f8d; --line:#3d3b33;
+  --sage:#8fb596; --sage-d:#a9c8ae; --sage-soft:#33402f;
+  --clay:#d99a76; --clay-d:#e5b28f; --clay-soft:#453227;
+  --plum:#b3a1c2; --plum-soft:#38303f;
+  --gold:#d9b84a; --gold-soft:#403a22;
+  --shadow:0 3px 0 rgba(0,0,0,.25);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
+#app{max-width:430px;margin:0 auto;padding:16px 14px 108px}
+h1{font-size:26px;margin:0;letter-spacing:-.3px}
+h2{font-size:19px;margin:20px 0 8px}
+h3{font-size:16px;margin:0 0 4px}
+p{margin:6px 0}
+.small{font-size:13px;color:var(--mut)}
+.mut{color:var(--mut)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.hero{background:linear-gradient(150deg,var(--sage),var(--sage-d));color:#fff;border:none}
+.hero .small{color:#e6efe2}
+.hero h2{margin:2px 0 6px;font-size:23px;color:#fff}
+.hero .win{font-size:26px;font-weight:800;letter-spacing:-.3px}
+.tag{display:inline-block;font-weight:800;font-size:11px;border-radius:999px;padding:3px 10px;letter-spacing:.5px;text-transform:uppercase}
+.tag.free{background:var(--sage-soft);color:var(--sage-d)}
+.tag.pro{background:var(--gold-soft);color:#7a5f00}
+html[data-theme="dark"] .tag.pro{color:var(--gold)}
+.btn{display:block;width:100%;border:none;border-radius:15px;padding:15px;font-size:17px;font-weight:800;cursor:pointer;background:var(--clay);color:#fff;box-shadow:0 4px 0 var(--clay-d);font-family:inherit}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--clay-d)}
+.btn.sage{background:var(--sage);box-shadow:0 4px 0 var(--sage-d)}
+.btn.sage:active{box-shadow:0 2px 0 var(--sage-d)}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:none;font-size:15px;padding:12px}
+.btn.danger{background:var(--card);color:var(--danger);border:2px solid var(--danger);box-shadow:none;font-size:15px;padding:12px}
+.btn.sm{padding:11px;font-size:15px;border-radius:12px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.seg{display:flex;background:var(--sage-soft);border-radius:999px;padding:4px;margin:14px 0 4px}
+.seg button{flex:1;border:none;background:transparent;font-family:inherit;font-size:15px;font-weight:700;color:var(--sage-d);padding:9px 4px;border-radius:999px;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.chiprow{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 2px}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;min-height:40px}
+.chip.on{background:var(--sage);border-color:var(--sage);color:#fff}
+.chip.on.clay{background:var(--clay);border-color:var(--clay)}
+.symrow{padding:10px 0;border-bottom:1px solid var(--line)}
+.symrow:last-child{border-bottom:none}
+.symrow .lab{font-weight:700;font-size:15px;margin-bottom:2px}
+textarea,input[type=text],input[type=date],input[type=time]{width:100%;border:2px solid var(--line);border-radius:12px;padding:11px;font-size:16px;font-family:inherit;background:var(--card);color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.switchrow:last-child{border-bottom:none}
+.sw{position:relative;width:52px;height:30px;flex:none}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer}
+.sw i{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.2s;pointer-events:none}
+.sw i:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw input:checked + i{background:var(--sage)}
+.sw input:checked + i:after{left:25px}
+.radio{display:flex;gap:8px;margin:8px 0}
+.radio label{flex:1;border:2px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-weight:700;font-size:14px;cursor:pointer}
+.radio input{display:none}
+.radio label.on{border-color:var(--sage);background:var(--sage-soft)}
+/* calendar */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-head button{border:2px solid var(--line);background:var(--card);color:var(--ink);width:40px;height:40px;border-radius:12px;font-size:17px;cursor:pointer}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-grid .dow{text-align:center;font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;padding:2px 0}
+.cal-day{aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;position:relative;background:transparent;border:2px solid transparent}
+.cal-day.dim{color:var(--mut);opacity:.45}
+.cal-day.period{background:var(--clay);color:#fff;font-weight:800}
+.cal-day.pred{background:var(--clay-soft);border-color:var(--clay);color:var(--clay-d);font-weight:800}
+html[data-theme="dark"] .cal-day.pred{color:var(--clay)}
+.cal-day.fertile{background:var(--sage-soft);color:var(--sage-d);font-weight:700}
+html[data-theme="dark"] .cal-day.fertile{color:var(--sage)}
+.cal-day.ovul{border-color:var(--sage);background:var(--sage-soft);color:var(--sage-d);font-weight:800}
+.cal-day.today{outline:3px solid var(--gold);outline-offset:-1px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:12.5px;color:var(--mut)}
+.legend b{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:5px;vertical-align:-2px}
+.cyc{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.cyc:last-child{border-bottom:none}
+/* pregnancy */
+.weekbig{font-size:44px;font-weight:800;letter-spacing:-1px;line-height:1}
+.kickbtn{width:170px;height:170px;border-radius:50%;border:none;background:var(--plum);color:#fff;font-size:21px;font-weight:800;cursor:pointer;margin:14px auto;display:block;box-shadow:0 6px 0 rgba(0,0,0,.18);font-family:inherit}
+.kickbtn:active{transform:scale(.97)}
+.appt{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.appt:last-child{border-bottom:none}
+/* tab bar */
+#tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;max-width:430px;margin:0 auto;z-index:20}
+#tabs button{flex:1;border:none;background:transparent;font-family:inherit;font-size:12px;font-weight:700;color:var(--mut);cursor:pointer;padding:6px 0 2px}
+#tabs button .ic{display:block;font-size:22px;line-height:1.1}
+#tabs button.on{color:var(--sage-d)}
+html[data-theme="dark"] #tabs button.on{color:var(--sage)}
+.screen{display:none}
+.screen.on{display:block}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:40;max-width:88vw;text-align:center}
+#toast.show{opacity:.96}
+.modal{position:fixed;inset:0;background:rgba(20,18,14,.5);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal.show{display:flex}
+.modal .sheet{background:var(--card);border-radius:22px 22px 0 0;padding:22px 18px calc(20px + env(safe-area-inset-bottom));max-width:430px;width:100%}
+.foot{font-size:12px;color:var(--mut);text-align:center;margin:18px 6px 4px;line-height:1.5}
+.price{display:flex;gap:10px;margin:10px 0}
+.price .opt{flex:1;border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.price .opt b{font-size:21px;display:block}
+ul.tight{margin:6px 0;padding-left:20px}
+ul.tight li{margin:4px 0}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <div>
+      <h1>Cycle Tracker</h1>
+      <div class="small">Prototype v1 · sample data</div>
+    </div>
+    <span class="pill">🔒 On this phone only</span>
+  </div>
+
+  <!-- first-run promise / disclaimer banner -->
+  <div class="card" id="welcomeCard">
+    <h3>Your cycle stays on your phone.</h3>
+    <p class="small" style="font-size:14px">There's no account, no server, and nothing to sell. Everything you log lives on this device — you can export it or delete it any time in Settings.</p>
+    <p class="small">Predictions are estimates based on your logged cycles. This app is not a contraceptive and is not medical advice.</p>
+    <button class="btn ghost sm" id="welcomeOk">Got it</button>
+  </div>
+
+  <!-- ============ TODAY ============ -->
+  <section class="screen on" id="scr-today">
+    <div class="seg" role="tablist" aria-label="Mode">
+      <button id="modeCycle" class="on">Cycle mode</button>
+      <button id="modePreg">Pregnancy mode</button>
+    </div>
+
+    <!-- CYCLE HOME -->
+    <div id="cycleHome">
+      <div class="card hero">
+        <div class="small" id="cycleDayLine">Cycle day 17</div>
+        <h2>Next period window</h2>
+        <div class="win" id="nextWindow">—</div>
+        <p class="small" id="confidenceLine">Based on 5 logged cycles, usually 27–30 days.</p>
+      </div>
+
+      <div class="card">
+        <h3>Coming up</h3>
+        <p>🌱 <b>Fertile window:</b> <span id="fertileLine">—</span></p>
+        <p>🌼 <b>Ovulation estimate:</b> <span id="ovulLine">—</span></p>
+        <p class="small">Windows are estimates from your own logged cycles — shown as ranges on purpose, never a single “certain” day.</p>
+      </div>
+
+      <div class="card">
+        <h3>Log today</h3>
+        <p class="small" id="todayLogState">No period logged today.</p>
+        <div class="row">
+          <button class="btn clay" id="btnStart">Period started</button>
+          <button class="btn ghost" id="btnEnd">Period ended</button>
+        </div>
+        <div class="symrow">
+          <div class="lab">Flow</div>
+          <div class="chiprow" data-sym="flow">
+            <button class="chip" data-v="Light">Light</button>
+            <button class="chip" data-v="Medium">Medium</button>
+            <button class="chip" data-v="Heavy">Heavy</button>
+          </div>
+        </div>
+        <div class="symrow">
+          <div class="lab">Cramps</div>
+          <div class="chiprow" data-sym="cramps">
+            <button class="chip" data-v="None">None</button>
+            <button class="chip" data-v="Mild">Mild</button>
+            <button class="chip" data-v="Strong">Strong</button>
+          </div>
+        </div>
+        <div class="symrow">
+          <div class="lab">Mood</div>
+          <div class="chiprow" data-sym="mood">
+            <button class="chip" data-v="Low">Low</button>
+            <button class="chip" data-v="Okay">Okay</button>
+            <button class="chip" data-v="Good">Good</button>
+          </div>
+        </div>
+        <div class="symrow">
+          <div class="lab">Energy</div>
+          <div class="chiprow" data-sym="energy">
+            <button class="chip" data-v="Low">Low</button>
+            <button class="chip" data-v="Okay">Okay</button>
+            <button class="chip" data-v="High">High</button>
+          </div>
+        </div>
+        <div class="symrow">
+          <div class="lab">Headache</div>
+          <div class="chiprow" data-sym="headache">
+            <button class="chip" data-v="None">None</button>
+            <button class="chip" data-v="Some">Some</button>
+            <button class="chip" data-v="Strong">Strong</button>
+          </div>
+        </div>
+        <div class="symrow">
+          <div class="lab">Sleep</div>
+          <div class="chiprow" data-sym="sleep">
+            <button class="chip" data-v="Poor">Poor</button>
+            <button class="chip" data-v="Okay">Okay</button>
+            <button class="chip" data-v="Good">Good</button>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <label class="lab" for="dayNote" style="font-weight:700;font-size:15px">Note for today</label>
+          <textarea id="dayNote" placeholder="Anything the taps don't cover…" style="margin-top:6px"></textarea>
+        </div>
+        <button class="btn sage" id="btnSaveDay" style="margin-top:12px">Save today's log</button>
+        <p class="small">Logging is optional beyond period dates — a missed day is just a gap, never a scolding.</p>
+      </div>
+    </div>
+
+    <!-- PREGNANCY HOME -->
+    <div id="pregHome" style="display:none">
+      <div class="card hero" style="background:linear-gradient(150deg,var(--plum),#4e4059)">
+        <div class="small">Pregnancy mode</div>
+        <div class="weekbig">Week <span id="pregWeek">14</span></div>
+        <p style="margin:2px 0"><span id="pregWeeksLeft">26</span> weeks to go · Due <b id="dueLine">—</b></p>
+        <p class="small" id="dueBasis">Calculated from your last period, adjusted for your usual cycle length.</p>
+      </div>
+
+      <div class="card">
+        <h3>Due date</h3>
+        <p class="small">From last period: <b id="dueFromLmp">—</b>. If a clinician gives you a different date, theirs wins — set it here and it will be labeled as yours.</p>
+        <div class="row">
+          <input type="date" id="dueOverride">
+          <button class="btn ghost" id="btnDueOverride" style="flex:0 0 42%">Use this date</button>
+        </div>
+        <button class="btn ghost sm" id="btnDueClear" style="margin-top:8px;display:none">Clear my date (use the estimate)</button>
+      </div>
+
+      <div class="card">
+        <h3>Week by week</h3>
+        <p><b>Week <span id="wbwWeek">14</span>:</b> <span id="wbwNote"></span></p>
+        <div class="row">
+          <button class="btn ghost sm" id="wbwPrev">← Earlier</button>
+          <button class="btn ghost sm" id="wbwNext">Later →</button>
+        </div>
+        <p class="small">General information about pregnancy in general — never advice about yours. Your clinician's guidance always comes first.</p>
+      </div>
+
+      <div class="card">
+        <h3>Kick counter</h3>
+        <p class="small" id="kickStatus">Tap the circle each time you feel a movement. Free, in full, forever.</p>
+        <button class="kickbtn" id="kickBtn">Tap<br><span style="font-size:34px" id="kickCount">0</span></button>
+        <div class="row">
+          <button class="btn sage sm" id="kickStart">Start session</button>
+          <button class="btn ghost sm" id="kickReset">Reset</button>
+        </div>
+        <div id="kickList" style="margin-top:8px"></div>
+      </div>
+
+      <div class="card">
+        <h3>Appointments</h3>
+        <div id="apptList"></div>
+        <div style="margin-top:12px">
+          <div class="row">
+            <input type="date" id="apptDate">
+            <input type="time" id="apptTime">
+          </div>
+          <input type="text" id="apptNote" placeholder="What it's for — e.g. Midwife check-up" style="margin-top:8px">
+          <button class="btn sage sm" id="apptAdd" style="margin-top:8px">Add appointment</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Back to cycle mode</h3>
+        <p class="small">Switching back keeps everything: this pregnancy record stays saved, and your cycle history is right where you left it. No questions asked.</p>
+        <button class="btn ghost" id="btnBackToCycle">Switch to cycle mode</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CALENDAR ============ -->
+  <section class="screen" id="scr-cal">
+    <h2 style="margin-top:6px">Calendar</h2>
+    <div class="card">
+      <div class="cal-head">
+        <button id="calPrev" aria-label="Previous month">‹</button>
+        <b id="calTitle">Month</b>
+        <button id="calNext" aria-label="Next month">›</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="legend">
+        <span><b style="background:var(--clay)"></b>Period</span>
+        <span><b style="background:var(--clay-soft);border:2px solid var(--clay)"></b>Predicted period</span>
+        <span><b style="background:var(--sage-soft)"></b>Fertile window</span>
+        <span><b style="background:var(--gold)"></b>Today</span>
+      </div>
+      <p class="small">Predicted days are windows, not promises — they widen or narrow with how steady your cycles actually are.</p>
+    </div>
+    <div class="card">
+      <h3>Past cycles</h3>
+      <div id="cycleList"></div>
+      <p class="small" id="cycleSummary"></p>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section class="screen" id="scr-set">
+    <h2 style="margin-top:6px">Settings</h2>
+
+    <div class="card">
+      <h3>🔒 Your privacy</h3>
+      <p><b>Your cycle stays on your phone. There's no account, no server, and nothing to sell.</b></p>
+      <p class="small">No analytics. No ads. Nothing about your health ever leaves this device. On the App Store, this app's privacy label reads “Data Not Collected” — you can check it before you download.</p>
+      <div class="row">
+        <button class="btn ghost" id="btnExport">Export my data</button>
+        <button class="btn ghost" id="btnRestore">Restore samples</button>
+      </div>
+      <button class="btn danger" id="btnDelete" style="margin-top:10px">Delete everything</button>
+      <p class="small">Export gives you a readable file that is yours — send it to yourself or a clinician. Delete removes everything on this phone, for good.</p>
+    </div>
+
+    <div class="card">
+      <h3>Reminders</h3>
+      <p class="small">All reminders are set on your phone — there is no server to send them. All off until you turn them on.</p>
+      <div class="switchrow"><div><b>Period window approaching</b><div class="small">A heads-up before your next window opens</div></div><label class="sw"><input type="checkbox" class="remTgl" data-k="period"><i></i></label></div>
+      <div class="switchrow"><div><b>Fertile window starting</b><div class="small">When your estimated fertile window begins</div></div><label class="sw"><input type="checkbox" class="remTgl" data-k="fertile"><i></i></label></div>
+      <div class="switchrow"><div><b>Appointments</b><div class="small">Pregnancy appointment reminders</div></div><label class="sw"><input type="checkbox" class="remTgl" data-k="appt"><i></i></label></div>
+      <div class="switchrow"><div><b>Weekly pregnancy update</b><div class="small">Your new week, each week</div></div><label class="sw"><input type="checkbox" class="remTgl" data-k="weekly"><i></i></label></div>
+      <h3 style="margin-top:16px">Reminder wording</h3>
+      <div class="radio" id="wordingRadio">
+        <label data-w="plain"><input type="radio" name="w">Plain</label>
+        <label data-w="discreet"><input type="radio" name="w">Discreet</label>
+      </div>
+      <p class="small" id="wordingExample">Example: “Your period window starts tomorrow.”</p>
+    </div>
+
+    <div class="card">
+      <h3>Appearance</h3>
+      <div class="switchrow"><div><b>Dark mode</b><div class="small">Easier for nighttime logging</div></div><label class="sw"><input type="checkbox" id="darkTgl"><i></i></label></div>
+    </div>
+
+    <div class="card">
+      <span class="tag pro">Premium</span>
+      <h3 style="margin-top:8px">More depth, when you want it</h3>
+      <div class="price">
+        <div class="opt"><b>$4.99</b><span class="small">per month</span></div>
+        <div class="opt"><b>$29.99</b><span class="small">per year · 7-day free trial</span></div>
+      </div>
+      <p class="small">Family Sharing included. The full price is the biggest number on this page, on purpose.</p>
+      <ul class="tight">
+        <li>Predictions several cycles ahead, for planning</li>
+        <li>Pattern views — cycle trends, symptom patterns</li>
+        <li>Pregnancy depth: kick history &amp; charts, printable visit summary</li>
+        <li>Custom symptom tags and reminder sets</li>
+      </ul>
+      <p><b>Nothing that is free today will ever move behind the paywall. Premium only ever adds.</b></p>
+      <p class="small">Everything basic — logging, predictions, pregnancy basics, kick counter, export, delete — is free forever. No ads, ever.</p>
+      <button class="btn sage" id="btnPremium">See Premium (prototype)</button>
+    </div>
+
+    <div class="card">
+      <h3>Please read</h3>
+      <p class="small" style="font-size:14px">Predictions are estimates based on your logged cycles. This app is not a contraceptive and must not be relied on to prevent pregnancy. It is not medical advice and does not diagnose any condition. Talk to your healthcare provider about your health.</p>
+      <p class="small">If your cycles are persistently very short, very long, or absent — or you have very heavy bleeding, bleeding between periods, or severe pain — that's worth asking a clinician about. In pregnancy, seek care promptly for bleeding, severe pain, or reduced baby movement.</p>
+    </div>
+
+    <p class="foot">Cycle Tracker — clickable prototype v1.<br>Sample data only. Nothing here is stored anywhere but this page.</p>
+  </section>
+</div>
+
+<div id="tabs">
+  <button data-scr="scr-today" class="on"><span class="ic">🏠</span>Today</button>
+  <button data-scr="scr-cal"><span class="ic">🗓️</span>Calendar</button>
+  <button data-scr="scr-set"><span class="ic">⚙️</span>Settings</button>
+</div>
+
+<div id="toast"></div>
+
+<div class="modal" id="delModal">
+  <div class="sheet">
+    <h3>Delete everything?</h3>
+    <p class="small" style="font-size:14.5px">This removes all cycle, symptom, note, and pregnancy data from this phone. There is no copy anywhere else, so it cannot be undone. (Prototype: sample data can be restored from Settings.)</p>
+    <button class="btn danger" id="delYes">Yes, delete everything</button>
+    <button class="btn ghost" id="delNo" style="margin-top:10px">Keep my data</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ---------- guarded storage: chat previews can throw on localStorage ---------- */
+var Store=(function(){var mem={},ok=false;try{localStorage.setItem("__t","1");localStorage.removeItem("__t");ok=true}catch(e){ok=false}
+  return{get:function(k){try{return ok?localStorage.getItem(k):(k in mem?mem[k]:null)}catch(e){return k in mem?mem[k]:null}},
+         set:function(k,v){try{if(ok)localStorage.setItem(k,v);else mem[k]=v}catch(e){mem[k]=v}},
+         del:function(k){try{if(ok)localStorage.removeItem(k);delete mem[k]}catch(e){delete mem[k]}}}})();
+
+/* ---------- date helpers ---------- */
+function dstr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function parseD(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function addD(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
+function diffD(a,b){return Math.round((parseD(dstr(a))-parseD(dstr(b)))/86400000)}
+function fmtD(s){return parseD(s).toLocaleDateString("en-US",{month:"short",day:"numeric"})}
+function fmtDL(s){return parseD(s).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}
+function today(){var n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())}
+function median(a){var s=a.slice().sort(function(x,y){return x-y}),m=s.length>>1;return s.length%2?s[m]:Math.round((s[m-1]+s[m])/2)}
+
+/* ---------- sample data (relative to today, so it always reads live) ---------- */
+function sampleState(){
+  var t=today(),lens=[29,27,30,28],starts=[],cur=addD(t,-16);
+  starts.push(dstr(cur));
+  for(var i=0;i<lens.length;i++){cur=addD(cur,-lens[i]);starts.push(dstr(cur))}
+  starts.reverse(); /* oldest → newest */
+  var periods=starts.map(function(s,i){return{start:s,end:dstr(addD(parseD(s),(i%2?4:5)-1)),len:(i%2?4:5)}});
+  var pregLmp=dstr(addD(t,-97)); /* sample pregnancy: positive test logged earlier */
+  return{
+    mode:"cycle",
+    periods:periods, /* last one is the current, still open cycle */
+    days:{},          /* dstr -> {flow,cramps,mood,energy,headache,sleep,note} */
+    preg:{lmp:pregLmp,dueOverride:null,kicks:[],appts:[
+      {date:dstr(addD(t,6)),time:"09:30",note:"Midwife check-up"},
+      {date:dstr(addD(t,27)),time:"13:00",note:"Anatomy scan"}]},
+    rem:{period:false,fertile:false,appt:false,weekly:false},
+    wording:"plain", dark:false, welcomed:false
+  };
+}
+var KEY="cycletracker-proto-v1", S=null;
+function save(){Store.set(KEY,JSON.stringify(S))}
+function load(){try{var r=Store.get(KEY);if(r){S=JSON.parse(r);return}}catch(e){} S=sampleState();save()}
+load();
+if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches&&!Store.get(KEY+"-themed")){/* leave default light; user toggle rules */}
+
+/* ---------- prediction engine (§3: median, windows, stated confidence) ---------- */
+function cycleLengths(){var L=[];for(var i=1;i<S.periods.length;i++)L.push(diffD(parseD(S.periods[i].start),parseD(S.periods[i-1].start)));return L}
+function predict(){
+  var L=cycleLengths(),last=S.periods[S.periods.length-1];
+  if(!last)return null;
+  var med=L.length?median(L.slice(-6)):28;
+  var spread=L.length?(Math.max.apply(null,L)-Math.min.apply(null,L)):4;
+  var half=Math.max(1,Math.ceil(spread/2));
+  var center=addD(parseD(last.start),med);
+  var winS=addD(center,-half),winE=addD(center,half);
+  var ovS=addD(center,-16),ovE=addD(center,-12);
+  var fS=addD(ovS,-5),fE=ovE;
+  var dayNum=diffD(today(),parseD(last.start))+1;
+  var conf;
+  if(L.length<3)conf="Based on "+L.length+" logged cycle"+(L.length===1?"":"s")+" — still learning. Windows will sharpen as you log.";
+  else conf="Based on "+L.length+" logged cycles, usually "+Math.min.apply(null,L)+"–"+Math.max.apply(null,L)+" days.";
+  return{med:med,winS:winS,winE:winE,ovS:ovS,ovE:ovE,fS:fS,fE:fE,dayNum:dayNum,conf:conf}
+}
+function inR(d,a,b){return d>=a&&d<=b}
+
+/* ---------- toast ---------- */
+var toastT=null;
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show")},2200)}
+
+/* ---------- render: cycle home ---------- */
+function renderCycle(){
+  var p=predict();if(!p)return;
+  document.getElementById("cycleDayLine").textContent="Cycle day "+p.dayNum+" · "+today().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+  document.getElementById("nextWindow").textContent=fmtD(dstr(p.winS))+" – "+fmtD(dstr(p.winE));
+  document.getElementById("confidenceLine").textContent=p.conf;
+  document.getElementById("fertileLine").textContent=fmtD(dstr(p.fS))+" – "+fmtD(dstr(p.fE))+" (estimate)";
+  document.getElementById("ovulLine").textContent=fmtD(dstr(p.ovS))+" – "+fmtD(dstr(p.ovE))+" (estimate)";
+  var tk=dstr(today()),rec=S.days[tk],last=S.periods[S.periods.length-1];
+  var onPeriod=last&&tk>=last.start&&(!last.end||tk<=last.end);
+  document.getElementById("todayLogState").textContent=onPeriod?("Period logged: "+fmtD(last.start)+(last.end?" – "+fmtD(last.end):" – still going")+"."):("Last period: "+fmtD(last.start)+(last.end?" – "+fmtD(last.end):"")+". No period logged today.");
+  document.querySelectorAll(".chiprow").forEach(function(row){
+    var k=row.getAttribute("data-sym");
+    row.querySelectorAll(".chip").forEach(function(c){c.classList.toggle("on",!!rec&&rec[k]===c.getAttribute("data-v"))});
+  });
+  document.getElementById("dayNote").value=rec&&rec.note?rec.note:"";
+}
+
+/* ---------- render: calendar ---------- */
+var calCur=new Date(today().getFullYear(),today().getMonth(),1);
+function renderCal(){
+  var y=calCur.getFullYear(),m=calCur.getMonth();
+  document.getElementById("calTitle").textContent=calCur.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+  var p=predict(),g=document.getElementById("calGrid");g.innerHTML="";
+  ["S","M","T","W","T","F","S"].forEach(function(d){var e=document.createElement("div");e.className="dow";e.textContent=d;g.appendChild(e)});
+  var first=new Date(y,m,1),startDay=first.getDay(),days=new Date(y,m+1,0).getDate(),prevDays=new Date(y,m,0).getDate();
+  function cell(date,dim){
+    var e=document.createElement("div");e.className="cal-day"+(dim?" dim":"");e.textContent=date.getDate();
+    var ds=dstr(date);
+    var isP=S.periods.some(function(pr){return ds>=pr.start&&(!pr.end||ds<=pr.end)});
+    if(isP)e.classList.add("period");
+    else if(p){
+      if(inR(date,p.winS,p.winE))e.classList.add("pred");
+      else if(inR(date,p.ovS,p.ovE))e.classList.add("ovul");
+      else if(inR(date,p.fS,p.fE))e.classList.add("fertile");
+    }
+    if(ds===dstr(today()))e.classList.add("today");
+    g.appendChild(e);
+  }
+  for(var i=0;i<startDay;i++)cell(new Date(y,m-1,prevDays-startDay+1+i),true);
+  for(var d=1;d<=days;d++)cell(new Date(y,m,d),false);
+  var total=startDay+days,tail=(7-(total%7))%7;
+  for(var j=1;j<=tail;j++)cell(new Date(y,m+1,j),true);
+  /* past cycles */
+  var L=cycleLengths(),list=document.getElementById("cycleList");list.innerHTML="";
+  for(var k=S.periods.length-1;k>=0;k--){
+    var pr=S.periods[k],len=k<S.periods.length-1?L[k]:null;
+    var row=document.createElement("div");row.className="cyc";
+    row.innerHTML="<div><b>"+fmtDL(pr.start)+"</b><div class='small'>"+(pr.end?("Period "+pr.len+" days · ended "+fmtD(pr.end)):"Period in progress")+"</div></div><div style='text-align:right'><b>"+(len?len+" days":"—")+"</b><div class='small'>"+(len?"cycle length":"current")+"</div></div>";
+    list.appendChild(row);
+  }
+  document.getElementById("cycleSummary").textContent=L.length?("Median cycle: "+median(L.slice(-6))+" days · from your last "+L.length+" completed cycles."):"Log two period starts and predictions begin.";
+}
+
+/* ---------- pregnancy ---------- */
+var WEEK_NOTES=["The earliest changes are underway, long before anything can be seen.","Major organs are beginning to form. Folic acid matters in these early weeks.","The embryo is about the size of a poppy seed.","Tiny buds that will become arms and legs are appearing.","The heart has begun to beat, though it's far too small to feel or hear at home.","Facial features are starting to take shape.","Small movements begin, but they're much too gentle to feel yet.","All essential organs have started forming.","Fingers and toes are forming; the tail-like structure is disappearing.","About the size of a cherry. Vital organs are in place and developing.","The baby can open and close its fingers.","Toenails and fingernails are growing. Many people have their first scan around now.","About the size of a lemon. Reflexes are developing.","The baby can make sucking motions. You may start to feel a little more energy.","Eyes and ears are moving into their final positions.","Some people feel the first fluttering movements around this time — many don't until later.","The baby can hear sounds muffled through the womb.","Hair is beginning to grow on the head.","About the size of a bell pepper. Movements often become easier to notice.","Halfway there. Many people have a detailed anatomy scan around now.","The baby swallows and produces urine as the kidneys work.","Taste buds are forming.","The baby's lungs are developing branches and air sacs.","Eyes can open and close. The baby responds to sounds more clearly.","About the size of a cauliflower. Sleep and wake cycles are forming.","Muscles and lungs keep maturing steadily.","The baby can blink and has eyelashes.","Brain development is rapid in this stretch.","The baby is gaining weight steadily now.","Survival outside the womb improves week by week from here, with medical care.","The baby's bones are hardening, except the skull, which stays flexible for birth.","Many babies settle into a head-down position in the coming weeks.","About the size of a coconut. The baby practices breathing movements.","Lungs continue to mature; the baby keeps gaining steadily.","The baby's brain and nervous system are still developing rapidly.","Considered early term soon — most organs are ready or nearly ready.","The baby is running out of room; movements feel more like rolls and pushes.","Full term approaches. The baby could arrive any time in the next several weeks.","Still growing and practicing for life outside — lungs, brain, and feeding reflexes.","Due week. Only a small share of babies arrive on the exact due date — before and after are both normal."];
+function pregCalc(){
+  var med=cycleLengths().length?median(cycleLengths().slice(-6)):28;
+  var dueEst=addD(parseD(S.preg.lmp),280+(med-28));
+  var due=S.preg.dueOverride?parseD(S.preg.dueOverride):dueEst;
+  var wk=Math.floor(diffD(today(),parseD(S.preg.lmp))/7)+1;
+  return{due:due,dueEst:dueEst,week:Math.min(Math.max(wk,1),42),fromOverride:!!S.preg.dueOverride}
+}
+var wbwShowing=null;
+function renderPreg(){
+  var c=pregCalc();wbwShowing=c.week;
+  document.getElementById("pregWeek").textContent=c.week;
+  document.getElementById("pregWeeksLeft").textContent=Math.max(0,40-c.week);
+  document.getElementById("dueLine").textContent=fmtDL(dstr(c.due))+(c.fromOverride?" (your date)":"");
+  document.getElementById("dueBasis").textContent=c.fromOverride?"Using the date you set — it overrides the estimate.":"Calculated from your last period ("+fmtD(S.preg.lmp)+"), adjusted for your usual cycle length.";
+  document.getElementById("dueFromLmp").textContent=fmtDL(dstr(c.dueEst));
+  document.getElementById("btnDueClear").style.display=c.fromOverride?"block":"none";
+  renderWbw();
+  renderKicks();renderAppts();
+}
+function renderWbw(){
+  var c=pregCalc(),w=wbwShowing||c.week;
+  document.getElementById("wbwWeek").textContent=w;
+  document.getElementById("wbwNote").textContent=WEEK_NOTES[Math.min(w,40)-1]||"";
+}
+var kickSession=null;
+function renderKicks(){
+  var n=S.preg.kicks.length;
+  document.getElementById("kickCount").textContent=n;
+  var list=document.getElementById("kickList");
+  if(!n){list.innerHTML="";document.getElementById("kickStatus").textContent="Tap the circle each time you feel a movement. Free, in full, forever.";return}
+  var first=S.preg.kicks[0],last=S.preg.kicks[n-1];
+  var mins=Math.max(1,Math.round((last-first)/60000));
+  document.getElementById("kickStatus").textContent=n+" movement"+(n===1?"":"s")+" logged · first at "+new Date(first).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})+(n>=2?", latest at "+new Date(last).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})+" ("+mins+" min span)":"")+".";
+  list.innerHTML=S.preg.kicks.slice(-6).reverse().map(function(t){return "<div class='cyc'><span>Movement</span><span class='small'>"+new Date(t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",second:"2-digit"})+"</span></div>"}).join("");
+}
+function renderAppts(){
+  var el=document.getElementById("apptList");
+  if(!S.preg.appts.length){el.innerHTML="<p class='small'>No appointments yet.</p>";return}
+  el.innerHTML=S.preg.appts.slice().sort(function(a,b){return a.date<b.date?-1:1}).map(function(a){
+    return "<div class='appt'><div><b>"+fmtDL(a.date)+"</b><div class='small'>"+a.note+"</div></div><div class='small'>"+a.time+"</div></div>"}).join("");
+}
+
+/* ---------- mode + screens ---------- */
+function setMode(m){
+  S.mode=m;save();
+  document.getElementById("modeCycle").classList.toggle("on",m==="cycle");
+  document.getElementById("modePreg").classList.toggle("on",m==="pregnancy");
+  document.getElementById("cycleHome").style.display=m==="cycle"?"block":"none";
+  document.getElementById("pregHome").style.display=m==="pregnancy"?"block":"none";
+  if(m==="pregnancy")renderPreg();else renderCycle();
+}
+function showScr(id){
+  document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});
+  document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-scr")===id)});
+  if(id==="scr-cal")renderCal();
+  window.scrollTo(0,0);
+}
+
+/* ---------- events ---------- */
+document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener("click",function(){showScr(b.getAttribute("data-scr"))})});
+document.getElementById("modeCycle").addEventListener("click",function(){setMode("cycle")});
+document.getElementById("modePreg").addEventListener("click",function(){setMode("pregnancy");toast("Pregnancy mode — your cycle history is untouched")});
+document.getElementById("btnBackToCycle").addEventListener("click",function(){setMode("cycle");toast("Back to cycle mode — history intact")});
+document.getElementById("welcomeOk").addEventListener("click",function(){S.welcomed=true;save();document.getElementById("welcomeCard").style.display="none"});
+if(S.welcomed)document.getElementById("welcomeCard").style.display="none";
+
+document.getElementById("btnStart").addEventListener("click",function(){
+  var tk=dstr(today()),last=S.periods[S.periods.length-1];
+  if(last&&last.start===tk){toast("Already logged as started today");return}
+  if(last&&!last.end)last.end=dstr(addD(today(),-1));
+  S.periods.push({start:tk,end:null,len:0});save();renderCycle();renderCal();
+  toast("Period started today — predictions updated");
+});
+document.getElementById("btnEnd").addEventListener("click",function(){
+  var tk=dstr(today()),last=S.periods[S.periods.length-1];
+  if(!last||last.end){toast("No open period to end");return}
+  last.end=tk;last.len=diffD(today(),parseD(last.start))+1;save();renderCycle();renderCal();
+  toast("Period ended today");
+});
+document.querySelectorAll(".chiprow").forEach(function(row){
+  row.addEventListener("click",function(e){
+    var c=e.target.closest(".chip");if(!c)return;
+    var k=row.getAttribute("data-sym"),tk=dstr(today());
+    S.days[tk]=S.days[tk]||{};
+    S.days[tk][k]=S.days[tk][k]===c.getAttribute("data-v")?null:c.getAttribute("data-v");
+    save();renderCycle();
+  });
+});
+document.getElementById("btnSaveDay").addEventListener("click",function(){
+  var tk=dstr(today());S.days[tk]=S.days[tk]||{};
+  S.days[tk].note=document.getElementById("dayNote").value;save();toast("Today's log saved — on this phone only");
+});
+
+/* calendar nav */
+document.getElementById("calPrev").addEventListener("click",function(){calCur=new Date(calCur.getFullYear(),calCur.getMonth()-1,1);renderCal()});
+document.getElementById("calNext").addEventListener("click",function(){calCur=new Date(calCur.getFullYear(),calCur.getMonth()+1,1);renderCal()});
+
+/* pregnancy events */
+document.getElementById("btnDueOverride").addEventListener("click",function(){
+  var v=document.getElementById("dueOverride").value;if(!v){toast("Pick a date first");return}
+  S.preg.dueOverride=v;save();renderPreg();toast("Due date set by you — it wins over the estimate");
+});
+document.getElementById("btnDueClear").addEventListener("click",function(){S.preg.dueOverride=null;save();renderPreg();toast("Back to the estimate from your last period")});
+document.getElementById("wbwPrev").addEventListener("click",function(){wbwShowing=Math.max(1,(wbwShowing||pregCalc().week)-1);renderWbw()});
+document.getElementById("wbwNext").addEventListener("click",function(){wbwShowing=Math.min(40,(wbwShowing||pregCalc().week)+1);renderWbw()});
+document.getElementById("kickStart").addEventListener("click",function(){kickSession=new Date();toast("Session started — tap as you feel movements")});
+document.getElementById("kickBtn").addEventListener("click",function(){S.preg.kicks.push(Date.now());save();renderKicks()});
+document.getElementById("kickReset").addEventListener("click",function(){S.preg.kicks=[];kickSession=null;save();renderKicks();toast("Kick counter reset")});
+document.getElementById("apptAdd").addEventListener("click",function(){
+  var d=document.getElementById("apptDate").value,t=document.getElementById("apptTime").value,n=document.getElementById("apptNote").value.trim();
+  if(!d){toast("Pick a date for the appointment");return}
+  S.preg.appts.push({date:d,time:t||"—",note:n||"Appointment"});save();renderAppts();
+  document.getElementById("apptNote").value="";toast("Appointment added");
+});
+
+/* settings events */
+document.querySelectorAll(".remTgl").forEach(function(t){
+  t.checked=!!S.rem[t.getAttribute("data-k")];
+  t.addEventListener("change",function(){S.rem[t.getAttribute("data-k")]=t.checked;save();toast(t.checked?"Reminder on — set on this phone":"Reminder off")});
+});
+function renderWording(){
+  document.querySelectorAll("#wordingRadio label").forEach(function(l){l.classList.toggle("on",l.getAttribute("data-w")===S.wording)});
+  document.getElementById("wordingExample").textContent=S.wording==="plain"?"Example: “Your period window starts tomorrow.”":"Example: “A reminder from your tracker.” — for lock screens other people might see.";
+}
+document.querySelectorAll("#wordingRadio label").forEach(function(l){l.addEventListener("click",function(){S.wording=l.getAttribute("data-w");save();renderWording()})});
+var darkT=document.getElementById("darkTgl");
+function applyTheme(){document.documentElement.setAttribute("data-theme",S.dark?"dark":"light");darkT.checked=!!S.dark}
+darkT.addEventListener("change",function(){S.dark=darkT.checked;Store.set(KEY+"-themed","1");save();applyTheme()});
+
+document.getElementById("btnExport").addEventListener("click",function(){
+  var blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="cycle-tracker-export.json";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast("Export downloaded — it's yours");
+});
+document.getElementById("btnRestore").addEventListener("click",function(){S=sampleState();save();applyTheme();renderWording();setMode("cycle");renderCal();toast("Sample data restored")});
+document.getElementById("btnDelete").addEventListener("click",function(){document.getElementById("delModal").classList.add("show")});
+document.getElementById("delNo").addEventListener("click",function(){document.getElementById("delModal").classList.remove("show")});
+document.getElementById("delYes").addEventListener("click",function(){
+  S.periods=[];S.days={};S.preg={lmp:dstr(today()),dueOverride:null,kicks:[],appts:[]};
+  save();document.getElementById("delModal").classList.remove("show");
+  renderCycle();renderCal();setMode("cycle");toast("Everything deleted from this phone");
+});
+document.getElementById("btnPremium").addEventListener("click",function(){toast("Prototype only — no charge, ever, in a demo")});
+
+/* ---------- init ---------- */
+applyTheme();renderWording();
+document.querySelectorAll(".remTgl").forEach(function(t){t.checked=!!S.rem[t.getAttribute("data-k")]});
+setMode(S.mode||"cycle");renderCycle();renderCal();
+</script>
+</body>
+</html>
