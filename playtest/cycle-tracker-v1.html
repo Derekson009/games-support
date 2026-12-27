@@ -61,7 +61,7 @@ html[data-theme="dark"] .tag.pro{color:var(--gold)}
 .symrow{padding:10px 0;border-bottom:1px solid var(--line)}
 .symrow:last-child{border-bottom:none}
 .symrow .lab{font-weight:700;font-size:15px;margin-bottom:2px}
-textarea,input[type=text],input[type=date],input[type=time]{width:100%;border:2px solid var(--line);border-radius:12px;padding:11px;font-size:16px;font-family:inherit;background:var(--card);color:var(--ink)}
+textarea,input[type=text],input[type=date],input[type=time],input[type=datetime-local]{width:100%;border:2px solid var(--line);border-radius:12px;padding:11px;font-size:16px;font-family:inherit;background:var(--card);color:var(--ink)}
 textarea{min-height:64px;resize:vertical}
 .switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
 .switchrow:last-child{border-bottom:none}
@@ -97,6 +97,16 @@ html[data-theme="dark"] .cal-day.fertile{color:var(--sage)}
 .weekbig{font-size:44px;font-weight:800;letter-spacing:-1px;line-height:1}
 .kickbtn{width:170px;height:170px;border-radius:50%;border:none;background:var(--plum);color:#fff;font-size:21px;font-weight:800;cursor:pointer;margin:14px auto;display:block;box-shadow:0 6px 0 rgba(0,0,0,.18);font-family:inherit}
 .kickbtn:active{transform:scale(.97)}
+.ctrbtn{width:100%;border:none;border-radius:15px;padding:18px;font-size:19px;font-weight:800;cursor:pointer;margin:10px auto 12px;display:block;background:var(--sage);color:#fff;box-shadow:0 4px 0 var(--sage-d);font-family:inherit}
+.ctrbtn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--sage-d)}
+.ctrbtn.on{background:var(--clay);box-shadow:0 4px 0 var(--clay-d)}
+.ctrbtn .t{display:block;font-size:24px;margin-top:2px;min-height:28px}
+.ctrrow{cursor:pointer;border-radius:10px}
+.ctrrow:active{background:var(--sage-soft)}
+.editlab{color:var(--sage-d);font-weight:800;font-size:12.5px;white-space:nowrap}
+html[data-theme="dark"] .editlab{color:var(--sage)}
+.fldlab{font-weight:700;font-size:14.5px;margin:14px 0 4px}
+.flagnote{color:var(--danger);font-size:13.5px;min-height:19px;margin:6px 0 0;line-height:1.4}
 .appt{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .appt:last-child{border-bottom:none}
 /* tab bar */
@@ -247,6 +257,7 @@ ul.tight li{margin:4px 0}
       <div class="card">
         <h3>Week by week</h3>
         <p><b>Week <span id="wbwWeek">14</span>:</b> <span id="wbwNote"></span></p>
+        <p style="margin-top:2px">📏 <span id="wbwSize"></span></p>
         <div class="row">
           <button class="btn ghost sm" id="wbwPrev">← Earlier</button>
           <button class="btn ghost sm" id="wbwNext">Later →</button>
@@ -263,6 +274,28 @@ ul.tight li{margin:4px 0}
           <button class="btn ghost sm" id="kickReset">Reset</button>
         </div>
         <div id="kickList" style="margin-top:8px"></div>
+      </div>
+
+      <div class="card">
+        <h3>Contraction counter</h3>
+        <p class="small" id="ctrStatus">Tap Start when a contraction begins, and End when it fades. Free, in full, forever.</p>
+        <button class="ctrbtn" id="ctrBtn"><span id="ctrBtnLab">Start contraction</span><span class="t" id="ctrTimer"></span></button>
+        <div id="ctrBackdate" style="display:none">
+          <p class="small" style="margin:0 0 2px">Started earlier than you tapped? Fix the start:</p>
+          <div class="chiprow" id="ctrBackChips" style="margin-top:4px">
+            <button class="chip" data-back="30">30 sec ago</button>
+            <button class="chip" data-back="60">1 min ago</button>
+            <button class="chip" data-back="120">2 min ago</button>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn ghost sm" id="ctrUndo">Undo last</button>
+          <button class="btn ghost sm" id="ctrReset">Reset</button>
+        </div>
+        <div id="ctrList" style="margin-top:8px"></div>
+        <button class="btn ghost sm" id="ctrAdd" style="margin-top:10px">＋ Add one I missed</button>
+        <p class="small" style="margin-top:6px">Missed tapping one, or tapped at the wrong time? Tap any contraction above to fix its start or end — everything recalculates at once.</p>
+        <p class="small" style="margin-top:10px">This counter only records times — it doesn't advise when to seek care. For guidance about contractions, bleeding, severe pain, or reduced baby movement, ask your clinician promptly.</p>
       </div>
 
       <div class="card">
@@ -358,11 +391,11 @@ ul.tight li{margin:4px 0}
       <ul class="tight">
         <li>Predictions several cycles ahead, for planning</li>
         <li>Pattern views — cycle trends, symptom patterns</li>
-        <li>Pregnancy depth: kick history &amp; charts, printable visit summary</li>
+        <li>Pregnancy depth: kick &amp; contraction history and charts, printable visit summary</li>
         <li>Custom symptom tags and reminder sets</li>
       </ul>
       <p><b>Nothing that is free today will ever move behind the paywall. Premium only ever adds.</b></p>
-      <p class="small">Everything basic — logging, predictions, pregnancy basics, kick counter, export, delete — is free forever. No ads, ever.</p>
+      <p class="small">Everything basic — logging, predictions, pregnancy basics, kick counter, contraction counter, export, delete — is free forever. No ads, ever.</p>
       <button class="btn sage" id="btnPremium">See Premium (prototype)</button>
     </div>
 
@@ -383,6 +416,30 @@ ul.tight li{margin:4px 0}
 </div>
 
 <div id="toast"></div>
+
+<div class="modal" id="ctrModal">
+  <div class="sheet">
+    <h3 id="ctrSheetTitle">Edit contraction</h3>
+    <p class="small" style="font-size:14.5px">Fix the times after the fact — durations and spacing recalculate as soon as you save.</p>
+    <div class="fldlab">Started</div>
+    <input type="datetime-local" id="ctrStartIn" step="1">
+    <div class="chiprow" id="ctrOffChips">
+      <button class="chip" data-off="-15">−15 sec</button>
+      <button class="chip" data-off="-30">−30 sec</button>
+      <button class="chip" data-off="-60">−1 min</button>
+      <button class="chip" data-off="-120">−2 min</button>
+      <button class="chip" data-off="30">+30 sec</button>
+      <button class="chip" data-off="60">+1 min</button>
+    </div>
+    <div class="fldlab">Ended</div>
+    <input type="datetime-local" id="ctrEndIn" step="1">
+    <p class="small" id="ctrDurLab" style="margin-top:8px;font-size:14.5px"></p>
+    <p class="flagnote" id="ctrFlag"></p>
+    <button class="btn sage" id="ctrSave" style="margin-top:12px">Save</button>
+    <button class="btn danger" id="ctrDel" style="margin-top:10px">Delete this contraction</button>
+    <button class="btn ghost" id="ctrCancel" style="margin-top:10px">Cancel</button>
+  </div>
+</div>
 
 <div class="modal" id="delModal">
   <div class="sheet">
@@ -419,11 +476,13 @@ function sampleState(){
   starts.reverse(); /* oldest → newest */
   var periods=starts.map(function(s,i){return{start:s,end:dstr(addD(parseD(s),(i%2?4:5)-1)),len:(i%2?4:5)}});
   var pregLmp=dstr(addD(t,-97)); /* sample pregnancy: positive test logged earlier */
+  var nowMs=Date.now(); /* sample contractions: three earlier today, about 11 min apart */
+  var sampleCtr=[{start:nowMs-32*60000,end:nowMs-32*60000+55000},{start:nowMs-21*60000,end:nowMs-21*60000+62000},{start:nowMs-10*60000,end:nowMs-10*60000+58000}];
   return{
     mode:"cycle",
     periods:periods, /* last one is the current, still open cycle */
     days:{},          /* dstr -> {flow,cramps,mood,energy,headache,sleep,note} */
-    preg:{lmp:pregLmp,dueOverride:null,kicks:[],appts:[
+    preg:{lmp:pregLmp,dueOverride:null,kicks:[],contractions:sampleCtr,appts:[
       {date:dstr(addD(t,6)),time:"09:30",note:"Midwife check-up"},
       {date:dstr(addD(t,27)),time:"13:00",note:"Anatomy scan"}]},
     rem:{period:false,fertile:false,appt:false,weekly:false},
@@ -434,6 +493,7 @@ var KEY="cycletracker-proto-v1", S=null;
 function save(){Store.set(KEY,JSON.stringify(S))}
 function load(){try{var r=Store.get(KEY);if(r){S=JSON.parse(r);return}}catch(e){} S=sampleState();save()}
 load();
+if(S.preg&&!S.preg.contractions)S.preg.contractions=[]; /* older saved state predates the contraction counter */
 if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches&&!Store.get(KEY+"-themed")){/* leave default light; user toggle rules */}
 
 /* ---------- prediction engine (§3: median, windows, stated confidence) ---------- */
@@ -533,12 +593,14 @@ function renderPreg(){
   document.getElementById("dueFromLmp").textContent=fmtDL(dstr(c.dueEst));
   document.getElementById("btnDueClear").style.display=c.fromOverride?"block":"none";
   renderWbw();
-  renderKicks();renderAppts();
+  renderKicks();renderCtr();renderAppts();
 }
+var WEEK_SIZES=["a grain of sand","a pinhead","a vanilla seed","a poppy seed","a sesame seed","a lentil","a blueberry","a raspberry","a cherry","a strawberry","a lime","a plum","a lemon","a peach","an apple","an avocado","a pear","a bell pepper","a tomato","a banana","a carrot","a papaya","a grapefruit","a cantaloupe","a cauliflower","a head of lettuce","a cabbage","an eggplant","a butternut squash","a coconut","a pineapple","a large squash","a jackfruit","a honeydew melon","a bunch of Swiss chard","a romaine lettuce heart","a winter melon","a small watermelon","a pumpkin","a watermelon"];
 function renderWbw(){
   var c=pregCalc(),w=wbwShowing||c.week;
   document.getElementById("wbwWeek").textContent=w;
   document.getElementById("wbwNote").textContent=WEEK_NOTES[Math.min(w,40)-1]||"";
+  document.getElementById("wbwSize").textContent="About the size of "+(WEEK_SIZES[Math.min(w,40)-1]||"a watermelon")+".";
 }
 var kickSession=null;
 function renderKicks(){
@@ -550,6 +612,64 @@ function renderKicks(){
   var mins=Math.max(1,Math.round((last-first)/60000));
   document.getElementById("kickStatus").textContent=n+" movement"+(n===1?"":"s")+" logged · first at "+new Date(first).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})+(n>=2?", latest at "+new Date(last).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})+" ("+mins+" min span)":"")+".";
   list.innerHTML=S.preg.kicks.slice(-6).reverse().map(function(t){return "<div class='cyc'><span>Movement</span><span class='small'>"+new Date(t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",second:"2-digit"})+"</span></div>"}).join("");
+}
+var ctrActive=null,ctrTick=null; /* ctrActive: ms epoch when the running contraction started */
+function fmtDur(sec){sec=Math.max(0,Math.round(sec));if(sec<60)return sec+" sec";var m=Math.floor(sec/60),s=sec%60;return m+" min"+(s?" "+s+" sec":"")}
+function fmtGap(ms){var m=ms/60000;if(m<1)return "under 1 min";return "about "+Math.round(m)+" min"}
+function tickCtr(){if(ctrActive)document.getElementById("ctrTimer").textContent=fmtDur((Date.now()-ctrActive)/1000)}
+function renderCtr(){
+  var arr=S.preg.contractions||[],btn=document.getElementById("ctrBtn");
+  btn.classList.toggle("on",!!ctrActive);
+  document.getElementById("ctrBtnLab").textContent=ctrActive?"End contraction":"Start contraction";
+  if(!ctrActive)document.getElementById("ctrTimer").textContent="";
+  var st=document.getElementById("ctrStatus");
+  if(!arr.length&&!ctrActive){st.textContent="Tap Start when a contraction begins, and End when it fades. Free, in full, forever."}
+  else if(arr.length){
+    var now=Date.now(),inHour=0,i,gaps=[],avg=null;
+    for(i=0;i<arr.length;i++){if(arr[i].start>=now-3600000)inHour++;if(i>0)gaps.push(arr[i].start-arr[i-1].start)}
+    if(gaps.length)avg=gaps.reduce(function(a,b){return a+b},0)/gaps.length;
+    st.textContent=arr.length+" contraction"+(arr.length===1?"":"s")+" recorded · "+inHour+" in the last hour"+(avg?" · average spacing "+fmtGap(avg):"")+".";
+  }
+  document.getElementById("ctrBackdate").style.display=ctrActive?"block":"none";
+  document.getElementById("ctrList").innerHTML=arr.slice(-6).reverse().map(function(c,ri){
+    var idx=arr.length-1-ri,gap=idx>0?arr[idx].start-arr[idx-1].start:null;
+    return "<div class='cyc ctrrow' data-i='"+idx+"' role='button' aria-label='Edit this contraction'><span>"+new Date(c.start).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})+"</span><span class='small'>lasted "+fmtDur((c.end-c.start)/1000)+(gap?" · "+fmtGap(gap)+" after the previous":"")+" <span class='editlab'>Edit</span></span></div>"}).join("");
+}
+/* ---------- contraction editing (brief §2: editing is first-class, even in labor) ---------- */
+var ctrEdit=null; /* {idx:null=adding|number, start:ms, end:ms} while the editor sheet is open */
+function sortCtr(){S.preg.contractions.sort(function(a,b){return a.start-b.start})}
+function normCtr(){ /* keep the list sane after any add/edit: sorted by start, every end after its
+  start, no contraction running into the next one. Returns true if anything had to be adjusted. */
+  sortCtr();var arr=S.preg.contractions,changed=false;
+  for(var i=0;i<arr.length;i++){
+    if(arr[i].end<=arr[i].start){arr[i].end=arr[i].start+30000;changed=true}
+    if(i+1<arr.length&&arr[i].end>arr[i+1].start){arr[i].end=arr[i+1].start;if(arr[i].end<=arr[i].start)arr[i].end=arr[i].start+1000;changed=true}
+  }
+  return changed;
+}
+function dtVal(ms){var d=new Date(ms);function p(n){return String(n).padStart(2,"0")}
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds())}
+function openCtrEdit(idx){ /* idx null = "Add one I missed" */
+  var now=Date.now();
+  if(idx===null)ctrEdit={idx:null,start:now-5*60000,end:now-4*60000};
+  else{var c=S.preg.contractions[idx];if(!c)return;ctrEdit={idx:idx,start:c.start,end:c.end}}
+  document.getElementById("ctrSheetTitle").textContent=idx===null?"Add a contraction":"Edit contraction";
+  document.getElementById("ctrDel").style.display=idx===null?"none":"block";
+  syncCtrSheet();
+  document.getElementById("ctrModal").classList.add("show");
+}
+function closeCtrEdit(){ctrEdit=null;document.getElementById("ctrModal").classList.remove("show")}
+function syncCtrSheet(){
+  if(!ctrEdit)return;
+  document.getElementById("ctrStartIn").value=dtVal(ctrEdit.start);
+  document.getElementById("ctrEndIn").value=dtVal(ctrEdit.end);
+  updCtrSheetMeta();
+}
+function updCtrSheetMeta(){
+  if(!ctrEdit)return;
+  var dur=(ctrEdit.end-ctrEdit.start)/1000;
+  document.getElementById("ctrDurLab").textContent=dur>0?("Lasts "+fmtDur(dur)+"."):"";
+  document.getElementById("ctrFlag").textContent=dur<=0?"The end is before the start — saving will set the length to 30 seconds.":"";
 }
 function renderAppts(){
   var el=document.getElementById("apptList");
@@ -624,6 +744,51 @@ document.getElementById("wbwNext").addEventListener("click",function(){wbwShowin
 document.getElementById("kickStart").addEventListener("click",function(){kickSession=new Date();toast("Session started — tap as you feel movements")});
 document.getElementById("kickBtn").addEventListener("click",function(){S.preg.kicks.push(Date.now());save();renderKicks()});
 document.getElementById("kickReset").addEventListener("click",function(){S.preg.kicks=[];kickSession=null;save();renderKicks();toast("Kick counter reset")});
+document.getElementById("ctrBtn").addEventListener("click",function(){
+  if(!ctrActive){ctrActive=Date.now();clearInterval(ctrTick);ctrTick=setInterval(tickCtr,500);tickCtr();renderCtr();toast("Contraction started")}
+  else{S.preg.contractions.push({start:ctrActive,end:Date.now()});ctrActive=null;clearInterval(ctrTick);normCtr();save();renderCtr();toast("Contraction recorded")}
+});
+document.getElementById("ctrList").addEventListener("click",function(e){
+  var r=e.target.closest?e.target.closest(".ctrrow"):null;if(!r)return;
+  openCtrEdit(+r.getAttribute("data-i"));
+});
+document.getElementById("ctrAdd").addEventListener("click",function(){openCtrEdit(null)});
+document.getElementById("ctrBackChips").addEventListener("click",function(e){
+  var c=e.target.closest?e.target.closest(".chip"):null;if(!c||!ctrActive)return;
+  var ns=Date.now()-(+c.getAttribute("data-back"))*1000,arr=S.preg.contractions,last=arr[arr.length-1];
+  if(last&&ns<last.end)ns=last.end; /* never reach back past the previous contraction's end */
+  ctrActive=ns;tickCtr();renderCtr();
+  toast("Start moved to "+new Date(ctrActive).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",second:"2-digit"}));
+});
+document.getElementById("ctrOffChips").addEventListener("click",function(e){
+  var c=e.target.closest?e.target.closest(".chip"):null;if(!c||!ctrEdit)return;
+  ctrEdit.start+=(+c.getAttribute("data-off"))*1000;syncCtrSheet();
+});
+document.getElementById("ctrStartIn").addEventListener("change",function(){
+  if(!ctrEdit)return;var t=new Date(this.value).getTime();if(!isNaN(t)){ctrEdit.start=t;updCtrSheetMeta()}
+});
+document.getElementById("ctrEndIn").addEventListener("change",function(){
+  if(!ctrEdit)return;var t=new Date(this.value).getTime();if(!isNaN(t)){ctrEdit.end=t;updCtrSheetMeta()}
+});
+document.getElementById("ctrSave").addEventListener("click",function(){
+  if(!ctrEdit)return;
+  if(ctrEdit.idx===null)S.preg.contractions.push({start:ctrEdit.start,end:ctrEdit.end});
+  else S.preg.contractions[ctrEdit.idx]={start:ctrEdit.start,end:ctrEdit.end};
+  var adjusted=normCtr();closeCtrEdit();save();renderCtr();
+  toast(adjusted?"Saved — times adjusted so entries stay in order and don't overlap":"Contraction saved");
+});
+document.getElementById("ctrDel").addEventListener("click",function(){
+  if(!ctrEdit||ctrEdit.idx===null)return;
+  if(!confirm("Delete this contraction? It can't be undone."))return;
+  S.preg.contractions.splice(ctrEdit.idx,1);normCtr();closeCtrEdit();save();renderCtr();toast("Contraction deleted");
+});
+document.getElementById("ctrCancel").addEventListener("click",function(){closeCtrEdit()});
+document.getElementById("ctrUndo").addEventListener("click",function(){
+  if(ctrActive){ctrActive=null;clearInterval(ctrTick);renderCtr();toast("Running contraction cancelled");return}
+  if(!S.preg.contractions.length){toast("Nothing to undo");return}
+  S.preg.contractions.pop();save();renderCtr();toast("Last contraction removed");
+});
+document.getElementById("ctrReset").addEventListener("click",function(){S.preg.contractions=[];ctrActive=null;clearInterval(ctrTick);save();renderCtr();toast("Contraction counter reset")});
 document.getElementById("apptAdd").addEventListener("click",function(){
   var d=document.getElementById("apptDate").value,t=document.getElementById("apptTime").value,n=document.getElementById("apptNote").value.trim();
   if(!d){toast("Pick a date for the appointment");return}
@@ -654,7 +819,8 @@ document.getElementById("btnRestore").addEventListener("click",function(){S=samp
 document.getElementById("btnDelete").addEventListener("click",function(){document.getElementById("delModal").classList.add("show")});
 document.getElementById("delNo").addEventListener("click",function(){document.getElementById("delModal").classList.remove("show")});
 document.getElementById("delYes").addEventListener("click",function(){
-  S.periods=[];S.days={};S.preg={lmp:dstr(today()),dueOverride:null,kicks:[],appts:[]};
+  S.periods=[];S.days={};S.preg={lmp:dstr(today()),dueOverride:null,kicks:[],contractions:[],appts:[]};
+  ctrActive=null;clearInterval(ctrTick);
   save();document.getElementById("delModal").classList.remove("show");
   renderCycle();renderCal();setMode("cycle");toast("Everything deleted from this phone");
 });
