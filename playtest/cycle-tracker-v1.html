@@ -11,6 +11,11 @@
   --clay:#c47b58; --clay-d:#a35f3e; --clay-soft:#f6e3d7;
   --plum:#6b5b73; --plum-soft:#e9e2ee;
   --gold:#c9a227; --gold-soft:#f4ecd2;
+  /* calendar states — one hue + one lightness + one shape cue each, never hue alone */
+  --cal-logged:#a6192e; --cal-logged-ink:#ffffff;
+  --cal-pred-bg:#f9e076; --cal-pred-line:#b7950b; --cal-pred-ink:#5d4a00;
+  --cal-fert-bg:#aed6f1; --cal-fert-ink:#154360;
+  --cal-ovul-bg:#6c3483; --cal-ovul-ink:#ffffff;
   --danger:#b0483e; --rad:18px;
   --shadow:0 3px 0 rgba(51,48,42,.06);
 }
@@ -20,6 +25,10 @@ html[data-theme="dark"]{
   --clay:#d99a76; --clay-d:#e5b28f; --clay-soft:#453227;
   --plum:#b3a1c2; --plum-soft:#38303f;
   --gold:#d9b84a; --gold-soft:#403a22;
+  --cal-logged:#d64560; --cal-logged-ink:#ffffff;
+  --cal-pred-bg:#6e5c10; --cal-pred-line:#f0d24a; --cal-pred-ink:#f9e076;
+  --cal-fert-bg:#1a5276; --cal-fert-ink:#aed6f1;
+  --cal-ovul-bg:#8e44ad; --cal-ovul-ink:#ffffff;
   --shadow:0 3px 0 rgba(0,0,0,.25);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -82,15 +91,21 @@ textarea{min-height:64px;resize:vertical}
 .cal-grid .dow{text-align:center;font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;padding:2px 0}
 .cal-day{aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;position:relative;background:transparent;border:2px solid transparent}
 .cal-day.dim{color:var(--mut);opacity:.45}
-.cal-day.period{background:var(--clay);color:#fff;font-weight:800}
-.cal-day.pred{background:var(--clay-soft);border-color:var(--clay);color:var(--clay-d);font-weight:800}
-html[data-theme="dark"] .cal-day.pred{color:var(--clay)}
-.cal-day.fertile{background:var(--sage-soft);color:var(--sage-d);font-weight:700}
-html[data-theme="dark"] .cal-day.fertile{color:var(--sage)}
-.cal-day.ovul{border-color:var(--sage);background:var(--sage-soft);color:var(--sage-d);font-weight:800}
-.cal-day.today{outline:3px solid var(--gold);outline-offset:-1px}
-.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:12.5px;color:var(--mut)}
-.legend b{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:5px;vertical-align:-2px}
+.cal-day.period{background:var(--cal-logged);color:var(--cal-logged-ink);font-weight:800}
+.cal-day.pred{background:var(--cal-pred-bg);border:2px dashed var(--cal-pred-line);color:var(--cal-pred-ink);font-weight:800}
+.cal-day.fertile{background:var(--cal-fert-bg);color:var(--cal-fert-ink);font-weight:700}
+.cal-day.ovul{background:var(--cal-ovul-bg);color:var(--cal-ovul-ink);font-weight:800;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.cal-day.today{outline:3px solid var(--ink);outline-offset:-3px}
+.cal-day.test::after{content:"";position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:currentColor}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;font-size:12.5px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:16px;height:16px;border-radius:5px;flex:none;vertical-align:-3px}
+.sw-logged{background:var(--cal-logged)}
+.sw-pred{background:var(--cal-pred-bg);border:2px dashed var(--cal-pred-line)}
+.sw-fert{background:var(--cal-fert-bg)}
+.sw-ovul{background:var(--cal-ovul-bg);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.sw-today{background:transparent;border:3px solid var(--ink);width:14px;height:14px}
+.sw-dot{background:radial-gradient(circle,var(--ink) 0 3px,transparent 3.5px)}
 .cyc{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 .cyc:last-child{border-bottom:none}
 /* pregnancy */
@@ -107,9 +122,8 @@ html[data-theme="dark"] .cal-day.fertile{color:var(--sage)}
 .ovbadge{font-weight:800;font-size:12px;border-radius:999px;padding:3px 10px;text-transform:capitalize;white-space:nowrap}
 .ovbadge.negative{background:var(--line);color:var(--mut)}
 .ovbadge.high{background:var(--gold-soft);color:#7a5f00}
-.ovbadge.peak{background:var(--clay-soft);color:var(--clay-d)}
+.ovbadge.peak{background:var(--cal-ovul-bg);color:var(--cal-ovul-ink)}
 html[data-theme="dark"] .ovbadge.high{color:var(--gold)}
-html[data-theme="dark"] .ovbadge.peak{color:var(--clay)}
 .ovthumb{width:42px;height:42px;border-radius:10px;object-fit:cover;border:1px solid var(--line);flex:none}
 .ovthumbx{display:inline-flex;align-items:center;justify-content:center;background:var(--sage-soft);font-size:19px}
 .ovrow{cursor:pointer;border-radius:10px}
@@ -177,8 +191,8 @@ ul.tight li{margin:4px 0}
 
       <div class="card">
         <h3>Coming up</h3>
-        <p>🌱 <b>Fertile window:</b> <span id="fertileLine">—</span></p>
-        <p>🌼 <b>Ovulation estimate:</b> <span id="ovulLine">—</span></p>
+        <p><i class="sw sw-fert"></i> <b>Fertile window:</b> <span id="fertileLine">—</span></p>
+        <p><i class="sw sw-ovul"></i> <b>Ovulation estimate:</b> <span id="ovulLine">—</span></p>
         <p class="small">Windows are estimates from your own logged cycles — shown as ranges on purpose, never a single “certain” day.</p>
       </div>
 
@@ -362,10 +376,12 @@ ul.tight li{margin:4px 0}
       </div>
       <div class="cal-grid" id="calGrid"></div>
       <div class="legend">
-        <span><b style="background:var(--clay)"></b>Period</span>
-        <span><b style="background:var(--clay-soft);border:2px solid var(--clay)"></b>Predicted period</span>
-        <span><b style="background:var(--sage-soft)"></b>Fertile window</span>
-        <span><b style="background:var(--gold)"></b>Today</span>
+        <span><i class="sw sw-logged"></i>Period — logged</span>
+        <span><i class="sw sw-pred"></i>Period — predicted</span>
+        <span><i class="sw sw-fert"></i>Fertile window (estimate)</span>
+        <span><i class="sw sw-ovul"></i>Ovulation (estimate)</span>
+        <span><i class="sw sw-today"></i>Today</span>
+        <span><i class="sw sw-dot"></i>Test logged (dot)</span>
       </div>
       <p class="small">Predicted days are windows, not promises — they widen or narrow with how steady your cycles actually are.</p>
     </div>
@@ -678,9 +694,12 @@ function renderCal(){
   var p=predict(),g=document.getElementById("calGrid");g.innerHTML="";
   ["S","M","T","W","T","F","S"].forEach(function(d){var e=document.createElement("div");e.className="dow";e.textContent=d;g.appendChild(e)});
   var first=new Date(y,m,1),startDay=first.getDay(),days=new Date(y,m+1,0).getDate(),prevDays=new Date(y,m,0).getDate();
+  var testDays={};
+  (S.ovTests||[]).forEach(function(t){if(t&&t.t)testDays[dstr(new Date(t.t))]=t.result});
   function cell(date,dim){
     var e=document.createElement("div");e.className="cal-day"+(dim?" dim":"");e.textContent=date.getDate();
     var ds=dstr(date);
+    if(testDays[ds]){e.classList.add("test");e.title="Ovulation test logged ("+testDays[ds]+")"}
     var isP=S.periods.some(function(pr){return ds>=pr.start&&(!pr.end||ds<=pr.end)});
     if(isP)e.classList.add("period");
     else if(p){
