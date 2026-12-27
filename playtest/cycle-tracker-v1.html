@@ -103,6 +103,17 @@ html[data-theme="dark"] .cal-day.fertile{color:var(--sage)}
 .ctrbtn .t{display:block;font-size:24px;margin-top:2px;min-height:28px}
 .ctrrow{cursor:pointer;border-radius:10px}
 .ctrrow:active{background:var(--sage-soft)}
+/* ovulation tests */
+.ovbadge{font-weight:800;font-size:12px;border-radius:999px;padding:3px 10px;text-transform:capitalize;white-space:nowrap}
+.ovbadge.negative{background:var(--line);color:var(--mut)}
+.ovbadge.high{background:var(--gold-soft);color:#7a5f00}
+.ovbadge.peak{background:var(--clay-soft);color:var(--clay-d)}
+html[data-theme="dark"] .ovbadge.high{color:var(--gold)}
+html[data-theme="dark"] .ovbadge.peak{color:var(--clay)}
+.ovthumb{width:42px;height:42px;border-radius:10px;object-fit:cover;border:1px solid var(--line);flex:none}
+.ovthumbx{display:inline-flex;align-items:center;justify-content:center;background:var(--sage-soft);font-size:19px}
+.ovrow{cursor:pointer;border-radius:10px}
+.ovrow:active{background:var(--sage-soft)}
 .editlab{color:var(--sage-d);font-weight:800;font-size:12.5px;white-space:nowrap}
 html[data-theme="dark"] .editlab{color:var(--sage)}
 .fldlab{font-weight:700;font-size:14.5px;margin:14px 0 4px}
@@ -169,6 +180,27 @@ ul.tight li{margin:4px 0}
         <p>🌱 <b>Fertile window:</b> <span id="fertileLine">—</span></p>
         <p>🌼 <b>Ovulation estimate:</b> <span id="ovulLine">—</span></p>
         <p class="small">Windows are estimates from your own logged cycles — shown as ranges on purpose, never a single “certain” day.</p>
+      </div>
+
+      <div class="card">
+        <h3>Ovulation test</h3>
+        <p class="small">Took an LH test strip? Log the result here and the windows above update on the spot — a peak narrows the ovulation estimate to the day or so after it. Logging is free, in full, forever.</p>
+        <div class="chiprow" id="ovChips">
+          <button class="chip" data-r="negative">Negative</button>
+          <button class="chip" data-r="high">High</button>
+          <button class="chip" data-r="peak">Peak</button>
+        </div>
+        <div class="fldlab" style="margin-top:8px">When was the test?</div>
+        <input type="datetime-local" id="ovWhen" step="60">
+        <div class="row" style="margin-top:10px">
+          <label class="btn ghost sm" for="ovPhotoNew" style="text-align:center">📷 Attach photo</label>
+          <button class="btn sage sm" id="ovSave">Log result</button>
+        </div>
+        <input type="file" id="ovPhotoNew" accept="image/*" style="display:none">
+        <p class="small" id="ovPhotoNewName" style="display:none;margin-top:6px"></p>
+        <p class="small">A photo is kept on this phone only — never uploaded anywhere. There's no server for it to go to.</p>
+        <div id="ovList" style="margin-top:6px"></div>
+        <p class="small">A test result sharpens this cycle's ovulation estimate — it never changes your predicted period, and the window stays an estimate, not a certainty.</p>
       </div>
 
       <div class="card">
@@ -395,7 +427,7 @@ ul.tight li{margin:4px 0}
         <li>Custom symptom tags and reminder sets</li>
       </ul>
       <p><b>Nothing that is free today will ever move behind the paywall. Premium only ever adds.</b></p>
-      <p class="small">Everything basic — logging, predictions, pregnancy basics, kick counter, contraction counter, export, delete — is free forever. No ads, ever.</p>
+      <p class="small">Everything basic — logging, predictions, ovulation-test logging, pregnancy basics, kick counter, contraction counter, export, delete — is free forever. No ads, ever.</p>
       <button class="btn sage" id="btnPremium">See Premium (prototype)</button>
     </div>
 
@@ -441,6 +473,34 @@ ul.tight li{margin:4px 0}
   </div>
 </div>
 
+<div class="modal" id="ovModal">
+  <div class="sheet">
+    <h3>Edit ovulation test</h3>
+    <p class="small" style="font-size:14.5px">Fix the result or the time — the windows recalculate as soon as you save.</p>
+    <div class="fldlab">Result</div>
+    <div class="chiprow" id="ovEditChips">
+      <button class="chip" data-r="negative">Negative</button>
+      <button class="chip" data-r="high">High</button>
+      <button class="chip" data-r="peak">Peak</button>
+    </div>
+    <div class="fldlab">When was the test?</div>
+    <input type="datetime-local" id="ovWhenEdit" step="60">
+    <div class="fldlab">Photo</div>
+    <div style="display:flex;align-items:flex-start;gap:10px;margin-top:2px">
+      <span id="ovEditThumbWrap"></span>
+      <div style="flex:1">
+        <label class="btn ghost sm" for="ovPhotoEdit" style="text-align:center">📷 Attach / change photo</label>
+        <button class="btn ghost sm" id="ovPhotoDel" style="margin-top:8px">Remove photo</button>
+      </div>
+    </div>
+    <input type="file" id="ovPhotoEdit" accept="image/*" style="display:none">
+    <p class="small">Kept on this phone only — never uploaded anywhere.</p>
+    <button class="btn sage" id="ovEditSave" style="margin-top:12px">Save</button>
+    <button class="btn danger" id="ovEditDel" style="margin-top:10px">Delete this test</button>
+    <button class="btn ghost" id="ovEditCancel" style="margin-top:10px">Cancel</button>
+  </div>
+</div>
+
 <div class="modal" id="delModal">
   <div class="sheet">
     <h3>Delete everything?</h3>
@@ -480,6 +540,7 @@ function sampleState(){
   var sampleCtr=[{start:nowMs-32*60000,end:nowMs-32*60000+55000},{start:nowMs-21*60000,end:nowMs-21*60000+62000},{start:nowMs-10*60000,end:nowMs-10*60000+58000}];
   return{
     mode:"cycle",
+    ovTests:[],       /* {t:ms epoch, result:"negative"|"high"|"peak", photo:null|{thumb:dataURL|null,name}} — on-device only */
     periods:periods, /* last one is the current, still open cycle */
     days:{},          /* dstr -> {flow,cramps,mood,energy,headache,sleep,note} */
     preg:{lmp:pregLmp,dueOverride:null,kicks:[],contractions:sampleCtr,appts:[
@@ -494,6 +555,7 @@ function save(){Store.set(KEY,JSON.stringify(S))}
 function load(){try{var r=Store.get(KEY);if(r){S=JSON.parse(r);return}}catch(e){} S=sampleState();save()}
 load();
 if(S.preg&&!S.preg.contractions)S.preg.contractions=[]; /* older saved state predates the contraction counter */
+if(!S.ovTests)S.ovTests=[]; /* older saved state predates ovulation-test logging */
 if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches&&!Store.get(KEY+"-themed")){/* leave default light; user toggle rules */}
 
 /* ---------- prediction engine (§3: median, windows, stated confidence) ---------- */
@@ -508,13 +570,74 @@ function predict(){
   var winS=addD(center,-half),winE=addD(center,half);
   var ovS=addD(center,-16),ovE=addD(center,-12);
   var fS=addD(ovS,-5),fE=ovE;
+  /* Ovulation tests logged this cycle (§2): a PEAK narrows the ovulation
+     window to the ~24–36 hours after it (shown as the 2 days starting the
+     day after the peak) and the fertile window leads into it; a HIGH (with
+     no peak yet) means the fertile window is underway, so it starts no
+     later than the high test. Tests NEVER move the next-period window —
+     they say something about this cycle's ovulation, not its length. */
+  var ovBasis=null,tests=ovCycleTests(),peak=null,high=null;
+  tests.forEach(function(x){if(x.result==="peak"&&(!peak||x.t<peak.t))peak=x;if(x.result==="high"&&(!high||x.t<high.t))high=x});
+  if(peak){
+    var pd=parseD(dstr(new Date(peak.t)));
+    ovS=addD(pd,1);ovE=addD(pd,2);fS=addD(ovS,-5);fE=ovE;
+    ovBasis={type:"peak",date:dstr(pd)};
+  }else if(high){
+    var hd=parseD(dstr(new Date(high.t)));
+    if(hd<fS)fS=hd;
+    ovBasis={type:"high",date:dstr(hd)};
+  }
   var dayNum=diffD(today(),parseD(last.start))+1;
   var conf;
   if(L.length<3)conf="Based on "+L.length+" logged cycle"+(L.length===1?"":"s")+" — still learning. Windows will sharpen as you log.";
   else conf="Based on "+L.length+" logged cycles, usually "+Math.min.apply(null,L)+"–"+Math.max.apply(null,L)+" days.";
-  return{med:med,winS:winS,winE:winE,ovS:ovS,ovE:ovE,fS:fS,fE:fE,dayNum:dayNum,conf:conf}
+  return{med:med,winS:winS,winE:winE,ovS:ovS,ovE:ovE,fS:fS,fE:fE,dayNum:dayNum,conf:conf,ovBasis:ovBasis}
 }
 function inR(d,a,b){return d>=a&&d<=b}
+
+/* ---------- ovulation tests (§2: her results, folded in on-device only) ---------- */
+function ovCycleTests(){ /* this cycle's logged tests, oldest first, carrying absolute indices into S.ovTests */
+  var last=S.periods[S.periods.length-1];if(!last)return[];
+  var out=[];
+  (S.ovTests||[]).forEach(function(t,i){if(t&&dstr(new Date(t.t))>=last.start)out.push({i:i,t:t.t,result:t.result,photo:t.photo||null})});
+  out.sort(function(a,b){return a.t-b.t});
+  return out;
+}
+function dtValMin(ms){var d=new Date(ms);function p(n){return String(n).padStart(2,"0")}
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())}
+function ovPhotoFromFile(file,cb){ /* shrink to a small thumbnail so guarded local storage stays light;
+  if anything in the chain is unavailable, keep just the filename marker — the photo never leaves the phone */
+  if(!file){cb(null);return}
+  var name=file.name||"photo";
+  if(typeof FileReader==="undefined"||typeof Image==="undefined"){cb({thumb:null,name:name});return}
+  var rd=new FileReader();
+  rd.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var max=240,sc=Math.min(1,max/Math.max(img.width||max,img.height||max));
+        var cv=document.createElement("canvas");
+        cv.width=Math.max(1,Math.round((img.width||max)*sc));cv.height=Math.max(1,Math.round((img.height||max)*sc));
+        cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+        cb({thumb:cv.toDataURL("image/jpeg",0.72),name:name});
+      }catch(e){cb({thumb:null,name:name})}
+    };
+    img.onerror=function(){cb({thumb:null,name:name})};
+    img.src=rd.result;
+  };
+  rd.onerror=function(){cb({thumb:null,name:name})};
+  try{rd.readAsDataURL(file)}catch(e){cb({thumb:null,name:name})}
+}
+function renderOvTests(){
+  var el=document.getElementById("ovList");if(!el)return;
+  var items=ovCycleTests();
+  if(!items.length){el.innerHTML="<p class='small'>No tests logged this cycle yet.</p>";return}
+  el.innerHTML=items.slice().reverse().map(function(x){
+    var d=new Date(x.t),when=fmtD(dstr(d))+" · "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+    var pic=x.photo?(x.photo.thumb?"<img class='ovthumb' alt='Photo of your test strip' src='"+x.photo.thumb+"'>":"<span class='ovthumb ovthumbx'>📷</span>"):"";
+    return "<div class='cyc ovrow' data-i='"+x.i+"' role='button' aria-label='Edit this test result'><span style='display:flex;align-items:center;gap:10px'>"+pic+"<b>"+when+"</b></span><span style='display:flex;align-items:center;gap:8px'><span class='ovbadge "+x.result+"'>"+x.result+"</span><span class='editlab'>Edit</span></span></div>";
+  }).join("");
+}
 
 /* ---------- toast ---------- */
 var toastT=null;
@@ -522,16 +645,25 @@ function toast(m){var t=document.getElementById("toast");t.textContent=m;t.class
 
 /* ---------- render: cycle home ---------- */
 function renderCycle(){
+  renderOvTests(); /* renders even when predictions can't (e.g. right after Delete everything) */
   var p=predict();if(!p)return;
   document.getElementById("cycleDayLine").textContent="Cycle day "+p.dayNum+" · "+today().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
   document.getElementById("nextWindow").textContent=fmtD(dstr(p.winS))+" – "+fmtD(dstr(p.winE));
   document.getElementById("confidenceLine").textContent=p.conf;
-  document.getElementById("fertileLine").textContent=fmtD(dstr(p.fS))+" – "+fmtD(dstr(p.fE))+" (estimate)";
-  document.getElementById("ovulLine").textContent=fmtD(dstr(p.ovS))+" – "+fmtD(dstr(p.ovE))+" (estimate)";
+  if(p.ovBasis&&p.ovBasis.type==="peak"){
+    document.getElementById("fertileLine").textContent=fmtD(dstr(p.fS))+" – "+fmtD(dstr(p.fE))+" (estimate, adjusted to your test)";
+    document.getElementById("ovulLine").textContent=fmtD(dstr(p.ovS))+" – "+fmtD(dstr(p.ovE))+" — based on your test on "+fmtD(p.ovBasis.date)+", still an estimate";
+  }else if(p.ovBasis&&p.ovBasis.type==="high"){
+    document.getElementById("fertileLine").textContent=fmtD(dstr(p.fS))+" – "+fmtD(dstr(p.fE))+" (estimate) — underway: high test on "+fmtD(p.ovBasis.date);
+    document.getElementById("ovulLine").textContent=fmtD(dstr(p.ovS))+" – "+fmtD(dstr(p.ovE))+" (estimate)";
+  }else{
+    document.getElementById("fertileLine").textContent=fmtD(dstr(p.fS))+" – "+fmtD(dstr(p.fE))+" (estimate)";
+    document.getElementById("ovulLine").textContent=fmtD(dstr(p.ovS))+" – "+fmtD(dstr(p.ovE))+" (estimate)";
+  }
   var tk=dstr(today()),rec=S.days[tk],last=S.periods[S.periods.length-1];
   var onPeriod=last&&tk>=last.start&&(!last.end||tk<=last.end);
   document.getElementById("todayLogState").textContent=onPeriod?("Period logged: "+fmtD(last.start)+(last.end?" – "+fmtD(last.end):" – still going")+"."):("Last period: "+fmtD(last.start)+(last.end?" – "+fmtD(last.end):"")+". No period logged today.");
-  document.querySelectorAll(".chiprow").forEach(function(row){
+  document.querySelectorAll(".chiprow[data-sym]").forEach(function(row){
     var k=row.getAttribute("data-sym");
     row.querySelectorAll(".chip").forEach(function(c){c.classList.toggle("on",!!rec&&rec[k]===c.getAttribute("data-v"))});
   });
@@ -678,6 +810,31 @@ function renderAppts(){
     return "<div class='appt'><div><b>"+fmtDL(a.date)+"</b><div class='small'>"+a.note+"</div></div><div class='small'>"+a.time+"</div></div>"}).join("");
 }
 
+/* ---------- ovulation-test editor (editing is first-class, same as contractions) ---------- */
+var ovNew={result:null,photo:null}; /* the log-a-test form's working state */
+var ovEdit=null; /* {idx, t, result, photo} while the editor sheet is open */
+function syncOvNewChips(){document.querySelectorAll("#ovChips .chip").forEach(function(c){c.classList.toggle("on",c.getAttribute("data-r")===ovNew.result)})}
+function resetOvForm(){
+  ovNew={result:null,photo:null};syncOvNewChips();
+  document.getElementById("ovWhen").value=dtValMin(Date.now());
+  var n=document.getElementById("ovPhotoNewName");n.style.display="none";n.textContent="";
+  document.getElementById("ovPhotoNew").value="";
+}
+function openOvEdit(idx){
+  var e=S.ovTests[idx];if(!e)return;
+  ovEdit={idx:idx,t:e.t,result:e.result,photo:e.photo||null};
+  syncOvSheet();
+  document.getElementById("ovModal").classList.add("show");
+}
+function closeOvEdit(){ovEdit=null;document.getElementById("ovModal").classList.remove("show")}
+function syncOvSheet(){
+  if(!ovEdit)return;
+  document.querySelectorAll("#ovEditChips .chip").forEach(function(c){c.classList.toggle("on",c.getAttribute("data-r")===ovEdit.result)});
+  document.getElementById("ovWhenEdit").value=dtValMin(ovEdit.t);
+  document.getElementById("ovEditThumbWrap").innerHTML=ovEdit.photo?(ovEdit.photo.thumb?"<img class='ovthumb' style='width:64px;height:64px' alt='Photo of your test strip' src='"+ovEdit.photo.thumb+"'>":"<span class='ovthumb ovthumbx' style='width:64px;height:64px'>📷</span>"):"<span class='small'>No photo</span>";
+  document.getElementById("ovPhotoDel").style.display=ovEdit.photo?"block":"none";
+}
+
 /* ---------- mode + screens ---------- */
 function setMode(m){
   S.mode=m;save();
@@ -715,7 +872,7 @@ document.getElementById("btnEnd").addEventListener("click",function(){
   last.end=tk;last.len=diffD(today(),parseD(last.start))+1;save();renderCycle();renderCal();
   toast("Period ended today");
 });
-document.querySelectorAll(".chiprow").forEach(function(row){
+document.querySelectorAll(".chiprow[data-sym]").forEach(function(row){
   row.addEventListener("click",function(e){
     var c=e.target.closest(".chip");if(!c)return;
     var k=row.getAttribute("data-sym"),tk=dstr(today());
@@ -728,6 +885,50 @@ document.getElementById("btnSaveDay").addEventListener("click",function(){
   var tk=dstr(today());S.days[tk]=S.days[tk]||{};
   S.days[tk].note=document.getElementById("dayNote").value;save();toast("Today's log saved — on this phone only");
 });
+
+/* ovulation-test events */
+document.getElementById("ovChips").addEventListener("click",function(e){
+  var c=e.target.closest?e.target.closest(".chip"):null;if(!c)return;
+  ovNew.result=ovNew.result===c.getAttribute("data-r")?null:c.getAttribute("data-r");syncOvNewChips();
+});
+document.getElementById("ovPhotoNew").addEventListener("change",function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  ovPhotoFromFile(f,function(p){ovNew.photo=p;var n=document.getElementById("ovPhotoNewName");n.textContent="📷 "+(p&&p.name?p.name:"photo")+" — kept on this phone only";n.style.display="block";toast("Photo attached — on this phone only")});
+});
+document.getElementById("ovSave").addEventListener("click",function(){
+  if(!ovNew.result){toast("Pick the result first — Negative, High, or Peak");return}
+  var v=document.getElementById("ovWhen").value,t=v?new Date(v).getTime():Date.now();
+  if(isNaN(t))t=Date.now();
+  S.ovTests.push({t:t,result:ovNew.result,photo:ovNew.photo});save();resetOvForm();renderCycle();renderCal();
+  toast("Test logged — windows updated, on this phone only");
+});
+document.getElementById("ovList").addEventListener("click",function(e){
+  var r=e.target.closest?e.target.closest(".ovrow"):null;if(!r)return;
+  openOvEdit(+r.getAttribute("data-i"));
+});
+document.getElementById("ovEditChips").addEventListener("click",function(e){
+  var c=e.target.closest?e.target.closest(".chip"):null;if(!c||!ovEdit)return;
+  ovEdit.result=c.getAttribute("data-r");syncOvSheet();
+});
+document.getElementById("ovWhenEdit").addEventListener("change",function(){
+  if(!ovEdit)return;var t=new Date(this.value).getTime();if(!isNaN(t))ovEdit.t=t;
+});
+document.getElementById("ovPhotoEdit").addEventListener("change",function(){
+  var f=this.files&&this.files[0];if(!f||!ovEdit)return;
+  ovPhotoFromFile(f,function(p){if(!ovEdit)return;ovEdit.photo=p;syncOvSheet();toast("Photo attached — on this phone only")});
+});
+document.getElementById("ovPhotoDel").addEventListener("click",function(){if(!ovEdit)return;ovEdit.photo=null;syncOvSheet()});
+document.getElementById("ovEditSave").addEventListener("click",function(){
+  if(!ovEdit)return;
+  S.ovTests[ovEdit.idx]={t:ovEdit.t,result:ovEdit.result,photo:ovEdit.photo};
+  closeOvEdit();save();renderCycle();renderCal();toast("Test updated — windows recalculated");
+});
+document.getElementById("ovEditDel").addEventListener("click",function(){
+  if(!ovEdit)return;
+  if(!confirm("Delete this test result? It can't be undone."))return;
+  S.ovTests.splice(ovEdit.idx,1);closeOvEdit();save();renderCycle();renderCal();toast("Test deleted — windows back to the cycle estimate");
+});
+document.getElementById("ovEditCancel").addEventListener("click",function(){closeOvEdit()});
 
 /* calendar nav */
 document.getElementById("calPrev").addEventListener("click",function(){calCur=new Date(calCur.getFullYear(),calCur.getMonth()-1,1);renderCal()});
@@ -819,7 +1020,7 @@ document.getElementById("btnRestore").addEventListener("click",function(){S=samp
 document.getElementById("btnDelete").addEventListener("click",function(){document.getElementById("delModal").classList.add("show")});
 document.getElementById("delNo").addEventListener("click",function(){document.getElementById("delModal").classList.remove("show")});
 document.getElementById("delYes").addEventListener("click",function(){
-  S.periods=[];S.days={};S.preg={lmp:dstr(today()),dueOverride:null,kicks:[],contractions:[],appts:[]};
+  S.periods=[];S.days={};S.ovTests=[];S.preg={lmp:dstr(today()),dueOverride:null,kicks:[],contractions:[],appts:[]};
   ctrActive=null;clearInterval(ctrTick);
   save();document.getElementById("delModal").classList.remove("show");
   renderCycle();renderCal();setMode("cycle");toast("Everything deleted from this phone");
@@ -827,7 +1028,7 @@ document.getElementById("delYes").addEventListener("click",function(){
 document.getElementById("btnPremium").addEventListener("click",function(){toast("Prototype only — no charge, ever, in a demo")});
 
 /* ---------- init ---------- */
-applyTheme();renderWording();
+applyTheme();renderWording();resetOvForm();
 document.querySelectorAll(".remTgl").forEach(function(t){t.checked=!!S.rem[t.getAttribute("data-k")]});
 setMode(S.mode||"cycle");renderCycle();renderCal();
 </script>
