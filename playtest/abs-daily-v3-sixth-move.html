@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abs Daily — Prototype v3</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%2300b386'/><text x='50' y='67' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>A</text></svg>">
+<style>
+:root{--ink:#14365d;--teal:#00b386;--teal-d:#007a63;--coral:#ff6a3d;--sun:#ffb703;--cream:#eef7ff;--card:#fff;--mut:#51718f;--line:#d3e5f6;--soft:#e0f1ff;--rad:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--cream);color:var(--ink);font-size:16px;line-height:1.4}
+#app{max-width:480px;margin:0 auto;padding:18px 16px 96px}
+h1{font-size:30px;margin:0;letter-spacing:-.5px}
+h2{font-size:20px;margin:22px 0 10px}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:6px 0}
+.small{font-size:13px;color:var(--mut)}
+.mut{color:var(--mut)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid var(--line);font-size:18px;cursor:pointer;color:var(--ink);flex:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:16px;margin:12px 0;box-shadow:0 3px 0 rgba(20,54,93,.07)}
+.hero{background:linear-gradient(150deg,#1e9bf5,#00b386);color:#fff;border:none}
+.hero .small{color:#d9f3ff}
+.hero h2{margin:2px 0 6px;font-size:24px}
+.tag{display:inline-block;background:var(--sun);color:#6b4e00;font-weight:800;font-size:12px;border-radius:999px;padding:3px 10px;letter-spacing:.4px;text-transform:uppercase}
+.tag.free{background:#c9f5e3;color:#00795c}
+.tag.pro{background:#ffe0d1;color:#b03a12}
+.btn{display:block;width:100%;border:none;border-radius:16px;padding:16px;font-size:18px;font-weight:800;cursor:pointer;background:var(--coral);color:#fff;box-shadow:0 4px 0 #e8501e;font-family:inherit}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #e8501e}
+.btn.teal{background:var(--teal);box-shadow:0 4px 0 var(--teal-d)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none;font-size:16px;padding:13px}
+.btn.small-btn{padding:11px;font-size:15px;border-radius:13px}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
+.chip.dark{background:var(--soft);border-color:var(--line);color:var(--ink)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.stats{display:flex;gap:10px;margin:12px 0}
+.stat{flex:1;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat b{font-size:24px;display:block}
+.stat span{font-size:12px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.bar{height:10px;background:var(--soft);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:999px;transition:width .4s}
+.prog{display:flex;gap:12px;align-items:center;cursor:pointer}
+.prog .ic{font-size:30px;width:56px;height:56px;border-radius:16px;background:var(--soft);display:flex;align-items:center;justify-content:center;flex:none}
+.prog .go{margin-left:auto;font-size:22px;color:var(--mut)}
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.switchrow:last-child{border-bottom:none}
+.tgl{width:54px;height:32px;border-radius:999px;background:#c3d5e4;border:none;position:relative;cursor:pointer;flex:none;padding:0}
+.tgl::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .18s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tgl.on{background:var(--teal)}.tgl.on::after{left:25px}
+input[type=range]{width:130px;accent-color:var(--teal)}
+input[type=number],select{font:inherit;padding:9px;border:2px solid var(--line);border-radius:11px;width:76px;background:#fff;color:var(--ink)}
+label.f{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:4px}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:30}
+nav .in{max-width:480px;margin:0 auto;display:flex}
+nav button{flex:1;background:none;border:none;font:inherit;font-size:11px;font-weight:700;color:var(--mut);cursor:pointer;padding:4px 0;border-radius:12px}
+nav button .ni{font-size:21px;display:block}
+nav button .ni svg{display:block;margin:0 auto}
+nav button.on{color:var(--teal-d);background:var(--soft)}
+.view{display:none}.view.on{display:block}
+.cal{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.day{aspect-ratio:.86;border-radius:14px;border:2px solid var(--line);background:#fff;padding:6px 4px;text-align:center;cursor:pointer;font:inherit;color:var(--ink)}
+.day b{font-size:17px;display:block}
+.day span{font-size:11px;font-weight:800;letter-spacing:.4px}
+.day .fA{color:var(--teal)}.day .fB{color:#e85d1f}.day .fC{color:#7c4dff}
+.day.rest{background:var(--soft);color:var(--mut)}
+.day.today{border-color:var(--coral);box-shadow:0 0 0 2px #ffd2c2}
+.day.done{background:#c9f5e3;border-color:#7fe0b2}
+.day.sel{outline:3px solid var(--sun)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;font-weight:600;margin:8px 0}
+.move-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.move-row:last-child{border-bottom:none}
+.price-row{display:flex;gap:10px}
+.price{flex:1;border:2px solid var(--line);border-radius:16px;padding:14px;text-align:center;background:#fff}
+.price.best{border-color:var(--teal);background:var(--soft)}
+.price b{font-size:26px;display:block}
+.check{color:var(--teal);font-weight:800}
+/* video demo boxes (real 3D loops) */
+.vidbox{position:relative;width:100%;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:#e8f3fd}
+.vidbox img,.vidbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vidbox video{display:block}
+.heroVid{margin:12px 0 4px;border:1px solid rgba(255,255,255,.4)}
+/* coach picker */
+.coaches{display:flex;gap:10px;margin:12px 0}
+.coach{flex:1;border:3px solid var(--line);border-radius:18px;background:#fff;padding:8px;cursor:pointer;font:inherit;color:var(--ink);text-align:center}
+.coach img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}
+.coach b{display:block;margin-top:8px;font-size:16px}
+.coach .small{font-size:12px}
+.coach.sel{border-color:var(--teal);background:var(--soft);box-shadow:0 0 0 2px #9fe8d2}
+/* level segmented control */
+.seg{display:flex;gap:6px;margin:10px 0}
+.seg button{flex:1;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 4px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.seg button .lk{font-size:11px;display:block;font-weight:700;color:var(--mut)}
+.seg button.on .lk{color:#ffd2c2}
+/* player */
+#player,#finish{position:fixed;inset:0;background:var(--cream);z-index:50;display:none;overflow-y:auto}
+#player.on,#finish.on{display:block}
+.pin{max-width:480px;margin:0 auto;padding:16px 16px 30px;min-height:100%;display:flex;flex-direction:column}
+.pbar{height:8px;background:var(--soft);border-radius:999px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--coral);width:0%}
+.phase{font-weight:800;letter-spacing:1.2px;text-transform:uppercase;font-size:13px;color:var(--coral);margin:14px 0 2px;text-align:center}
+.phase.rest{color:var(--teal)}
+#moveName{font-size:30px;text-align:center;margin:0;line-height:1.15}
+#cue{text-align:center;font-size:17px;color:var(--mut);margin:8px 12px 0;min-height:48px}
+.stage{background:linear-gradient(180deg,#dff1ff,#f4fbff);border:1px solid var(--line);border-radius:24px;margin:12px 0 4px;padding:6px}
+#bigTime{font-size:74px;font-weight:800;text-align:center;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-2px}
+#subTime{text-align:center;color:var(--mut);font-weight:700;min-height:22px}
+#nextUp{text-align:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0;font-weight:600}
+#bellCard{display:none;text-align:center;background:#fff0c2;border:2px solid var(--sun);border-radius:16px;padding:12px;margin:10px 0;font-size:19px;font-weight:800}
+.controls{display:flex;gap:10px;margin-top:auto;padding-top:14px}
+.controls .btn{flex:1}
+.minirow{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.mini{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink)}
+.mini.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rate{display:flex;gap:10px;margin:16px 0}
+.rate button{flex:1;font:inherit;font-weight:800;font-size:16px;padding:18px 6px;border-radius:16px;border:2px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.rate button.sel{border-color:var(--teal);background:var(--soft)}
+.bigcheck{font-size:64px;text-align:center;margin:26px 0 4px}
+.modal{position:fixed;inset:0;background:rgba(20,54,93,.55);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:var(--cream);width:100%;max-width:480px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.note{background:#fff0c2;border:1px solid var(--sun);border-radius:14px;padding:11px 13px;font-size:14px;margin:12px 0}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HOME -->
+<section class="view on" id="v-home">
+  <div class="top">
+    <div><h1>Abs Daily</h1><div class="small" id="dateLine"></div></div>
+    <div style="display:flex;gap:8px;align-items:flex-start">
+      <div class="pill" id="streakPill">🔥 0-day streak</div>
+      <button class="iconbtn" id="gearBtn" aria-label="Settings">⚙️</button>
+    </div>
+  </div>
+
+  <div class="card hero">
+    <span class="tag free" id="todayTag">Beginner · Free forever</span>
+    <h2 id="todayTitle">Day 1 — Focus A</h2>
+    <p class="small" id="todaySub" style="font-size:15px"></p>
+    <div class="vidbox heroVid"><video id="homeVid" muted loop playsinline preload="metadata" aria-label="Today's first move, demoed by your coach"></video></div>
+    <p class="small" id="homeVidCap" style="text-align:center;margin:6px 0 0"></p>
+    <div class="chips" id="todayChips"></div>
+    <button class="btn" id="startToday">▶&nbsp; Start today's session</button>
+    <p class="small" style="text-align:center;margin-top:10px">Voice + music carry the session — phone can go face-down.</p>
+    <div class="minirow">
+      <button class="mini" id="demoToggleHome">🐇 Prototype demo speed: OFF</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="statSessions">0</b><span>Sessions</span></div>
+    <div class="stat"><b id="statStreak">0</b><span>Day streak</span></div>
+    <div class="stat"><b id="statDay">1/30</b><span id="statLevel">Beginner</span></div>
+  </div>
+  <div class="bar"><i id="progBar" style="width:0%"></i></div>
+  <p class="small" id="progLine" style="margin-top:6px"></p>
+
+  <h2>Programs</h2>
+  <div class="card prog" data-go="calendar">
+    <div class="ic">🎯</div>
+    <div><h3 id="homeProgName">Abs — Beginner 30 days</h3><div class="small" id="homeProgSub">Complete program, free forever. Warm-up included.</div></div>
+    <div class="go">›</div>
+  </div>
+  <div class="card prog" data-go="kettlebell">
+    <div class="ic">🏋️</div>
+    <div><h3>Kettlebell</h3><div class="small">Learn the hinge + Week 1 free. One bell, form first.</div></div>
+    <div class="go">›</div>
+  </div>
+  <div class="card prog" id="premiumCard">
+    <div class="ic">⭐</div>
+    <div><h3>Intermediate &amp; Advanced</h3><div class="small">Premium — harder moves, longer holds. $4.99/mo.</div></div>
+    <div class="go">›</div>
+  </div>
+  <p class="small" style="text-align:center;margin-top:16px">No account. No ads. No weight tracking — just the work.<br>Prototype v3 · local only · real 3D demo loops, your choice of coach</p>
+</section>
+
+<!-- CALENDAR -->
+<section class="view" id="v-calendar">
+  <h1 id="calTitle">Beginner</h1>
+  <p class="mut">30 days. Rest about every 4th day — a missed day just means the plan waits.</p>
+  <div class="seg" id="levelSeg"></div>
+  <div class="legend">
+    <span><span style="color:var(--teal)">●</span> A · Crunch + plank</span>
+    <span><span style="color:#e85d1f">●</span> B · Lower abs + back</span>
+    <span><span style="color:#7c4dff">●</span> C · Obliques + core</span>
+    <span>🌙 Rest</span>
+  </div>
+  <div class="cal" id="calGrid"></div>
+  <div class="card" id="dayDetail"></div>
+</section>
+
+<!-- PROGRAMS -->
+<section class="view" id="v-programs">
+  <h1>Programs</h1>
+  <p class="mut">One app, growing with you. Premium buys <b>more</b> — never unlocks what should already be included.</p>
+  <div id="programList"></div>
+  <div class="card prog" data-go="kettlebell">
+    <div class="ic">🏋️</div>
+    <div><h3>Kettlebell track</h3><div class="small">Hinge onboarding + Week 1 free; full track in Premium.</div></div>
+    <div class="go">›</div>
+  </div>
+</section>
+
+<!-- KETTLEBELL -->
+<section class="view" id="v-kettlebell">
+  <h1>Kettlebell</h1>
+  <p class="mut">Single-bell, form first. Same calendar, same streak as core.</p>
+  <div class="note"><b>Stop rule, every session:</b> form breaks, the set is over. Back rounds, grip slips, bell path wanders — stop, rest, go lighter next set.</div>
+  <div class="card">
+    <span class="tag free">Free · Start here</span>
+    <h3 style="margin-top:8px">Learn the hinge</h3>
+    <p class="small" style="font-size:14px">Deadlift pattern, hinge vs. squat, and the swing as a hinge with a float — with your lightest bell setting, before any swing is programmed.</p>
+    <button class="btn teal small-btn" id="hingeBtn">Open hinge onboarding</button>
+  </div>
+  <div class="card">
+    <h3>Your bell</h3>
+    <p class="small">Plans prescribe a weight per exercise inside your range — never assume a specific bell.</p>
+    <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr .8fr;gap:8px;margin-top:10px">
+      <div><label class="f" for="bellType">Type</label>
+        <select id="bellType" style="width:100%"><option value="adjustable">Adjustable</option><option value="fixed">Fixed</option></select></div>
+      <div><label class="f" for="bellMin">Lightest (lb)</label><input type="number" id="bellMin" min="5" max="100" step="1" style="width:100%"></div>
+      <div><label class="f" for="bellMax">Heaviest (lb)</label><input type="number" id="bellMax" min="5" max="150" step="1" style="width:100%"></div>
+      <div><label class="f" for="bellStep">Step (lb)</label><input type="number" id="bellStep" min="1" max="25" step="1" style="width:100%"></div>
+    </div>
+    <p class="small" id="bellLine" style="margin-top:10px"></p>
+  </div>
+  <h2>Beginner — Week 1 <span class="tag free">Free</span></h2>
+  <div id="kbWeek"></div>
+  <div class="card">
+    <span class="tag pro">Premium</span>
+    <h3 style="margin-top:8px">The full kettlebell track</h3>
+    <p class="small" style="font-size:14px">30-day plans at Beginner, Intermediate and Advanced, Month 2+ generated programs, and the gated top end — snatch and full get-ups arrive only after the rungs below them are solid. Sessions group sets by weight: at most 2–3 bell changes, each one called out before the set.</p>
+    <p class="small" style="font-size:14px"><b>Ladders:</b> hinge (deadlift → two-hand swing → one-hand swing → snatch) · clean &amp; press · squat (goblet → rack → offset) · get-up (half → full → +press) · grind &amp; carry (halo → farmer's → rack → overhead).</p>
+    <button class="btn ghost small-btn premiumBtn">See Premium</button>
+  </div>
+  <p class="small">Check with a physician before beginning; stop if you feel pain.</p>
+</section>
+
+<!-- SETTINGS -->
+<section class="view" id="v-settings">
+  <h1>Settings</h1>
+  <h2>Your coach</h2>
+  <p class="mut">Your coach demos every move in the app. Change anytime — sessions switch right away.</p>
+  <div class="coaches" id="coachPick"></div>
+  <h2>Program level</h2>
+  <div class="seg" id="levelSegSettings"></div>
+  <p class="small" id="levelNote"></p>
+  <h2>Sound</h2>
+  <div class="card">
+    <div class="switchrow"><div><b>Music</b><div class="small">122 BPM EDM bed, dips under voice cues</div></div>
+      <input type="range" id="musicVol" min="0" max="100" aria-label="Music volume">
+      <button class="tgl" id="musicTgl" aria-label="Music on or off"></button></div>
+    <div class="switchrow"><div><b>Voice coach</b><div class="small">Names each move + form cue before the set</div></div>
+      <input type="range" id="voiceVol" min="0" max="100" aria-label="Voice volume">
+      <button class="tgl" id="voiceTgl" aria-label="Voice on or off"></button></div>
+    <div class="switchrow"><div><b>Wrist saver</b><div class="small">Swaps straight-arm moves to forearm versions</div></div>
+      <button class="tgl" id="wristTgl" aria-label="Wrist saver on or off"></button></div>
+  </div>
+  <h2>Your bell</h2>
+  <div class="card">
+    <p class="small" id="bellSummary" style="font-size:14px"></p>
+    <button class="btn ghost small-btn" data-go="kettlebell">Bell settings</button>
+  </div>
+  <h2>About</h2>
+  <div class="card">
+    <p class="small" style="font-size:14px">Abs Daily is account-free and offline-first: your progress lives on this device only. No ads, anywhere, ever. No weight or body metrics are tracked — progress is sessions, streaks and how the work feels.</p>
+    <p class="small" style="font-size:14px"><b>Disclaimer:</b> consult a physician before beginning any exercise program. Stop if you feel pain. Kettlebell work adds its stop rule: form breaks, the set is over.</p>
+    <button class="btn ghost small-btn" id="resetBtn">Reset prototype data</button>
+  </div>
+</section>
+
+</div>
+
+<nav><div class="in">
+  <button data-go="home" class="on"><span class="ni">🏠</span>Today</button>
+  <button data-go="calendar"><span class="ni">🗓️</span>Calendar</button>
+  <button data-go="programs"><span class="ni">⭐</span>Programs</button>
+  <button data-go="kettlebell"><span class="ni"><svg width="25" height="25" viewBox="4.4 0.6 15.2 23.4" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5.6 13V8a6.4 6.4 0 0 1 12.8 0v5Z M8.6 13V8.4a3.4 3.4 0 0 1 6.8 0V13Z"/><circle cx="12" cy="16.9" r="6.5" fill="currentColor"/></svg></span>Kettlebell</button>
+  <button data-go="settings"><span class="ni">⚙️</span>Settings</button>
+</div></nav>
+
+<!-- PLAYER -->
+<div id="player"><div class="pin">
+  <div class="pbar"><i id="pFill"></i></div>
+  <div class="phase" id="phaseLabel">Get ready</div>
+  <h2 id="moveName">—</h2>
+  <p id="cue"></p>
+  <div class="stage"><div class="vidbox">
+    <img id="demoStill" alt="Exercise demonstration">
+    <video id="demoVid" muted loop playsinline preload="auto"></video>
+    <video id="preVid" muted loop playsinline preload="auto" style="display:none"></video>
+  </div></div>
+  <div id="bigTime">0:00</div>
+  <div id="subTime"></div>
+  <div id="bellCard"></div>
+  <div id="nextUp"></div>
+  <div class="controls">
+    <button class="btn ghost" id="endBtn" style="flex:.7">End</button>
+    <button class="btn teal" id="pauseBtn" style="flex:1.2">⏸ Pause</button>
+    <button class="btn ghost" id="skipBtn" style="flex:.9">Skip ⏭</button>
+  </div>
+  <div class="minirow">
+    <button class="mini" id="demoTogglePlayer">🐇 Demo speed: OFF</button>
+    <button class="mini" id="musicMini">🎵 Music</button>
+    <button class="mini" id="voiceMini">🗣 Voice</button>
+  </div>
+  <p class="small" style="text-align:center">Demo speed is a prototype testing aid — it fast-forwards timers so you can judge the flow. Voice cues mute at demo speed.</p>
+</div></div>
+
+<!-- FINISH -->
+<div id="finish"><div class="pin">
+  <div class="bigcheck">✅</div>
+  <h2 style="text-align:center;font-size:28px;margin:4px 0" id="finishTitle">Session done</h2>
+  <p style="text-align:center" class="mut" id="finishLine"></p>
+  <div class="stats">
+    <div class="stat"><b id="finTime">—</b><span>Time</span></div>
+    <div class="stat"><b id="finMoves">—</b><span>Moves</span></div>
+    <div class="stat"><b id="finStreak">—</b><span>Day streak</span></div>
+  </div>
+  <p class="small" id="finHealth" style="text-align:center">Saved to Health ✓ <span class="mut">(prototype — no Health write yet)</span></p>
+  <h3 style="text-align:center;margin-top:14px">How did that feel?</h3>
+  <p class="small" style="text-align:center">Your answer tunes the next session — no guilt, just tuning.</p>
+  <div class="rate">
+    <button data-rate="easy">😌<br>Too easy</button>
+    <button data-rate="right">💪<br>Just right</button>
+    <button data-rate="hard">🥵<br>Too hard</button>
+  </div>
+  <p class="small" id="rateLine" style="text-align:center;min-height:20px"></p>
+  <button class="btn teal" id="finishDone" style="margin-top:10px">Done</button>
+</div></div>
+
+<!-- PAYWALL -->
+<div class="modal" id="paywall"><div class="sheet">
+  <span class="tag pro">Premium</span>
+  <h2 style="font-size:26px;margin:8px 0 4px">More programs.<br>Same honest price.</h2>
+  <p class="mut">Beginner stays free forever — the whole 30 days, warm-ups included. Premium adds Intermediate &amp; Advanced, Month 2+ generated programs, monthly drops, adaptive difficulty, and the full kettlebell track.</p>
+  <div class="price-row" style="margin:16px 0">
+    <div class="price"><span class="small"><b>MONTHLY</b></span><b>$4.99</b><span class="small">per month</span></div>
+    <div class="price best"><span class="small"><b>YEARLY · 7-DAY FREE TRIAL</b></span><b>$29.99</b><span class="small">per year — about $2.50/mo</span></div>
+  </div>
+  <p><span class="check">✓</span> Full renewal price shown up front — no surprises<br>
+     <span class="check">✓</span> Family Sharing on — one subscription for the household<br>
+     <span class="check">✓</span> No ads, anywhere, ever<br>
+     <span class="check">✓</span> No account needed · cancel anytime in Settings</p>
+  <p class="small">Half the monthly price of the category leader, none of the tricks. Holiday specials and promo days run as dated offer codes — the everyday price never moves.</p>
+  <button class="btn" id="payBtn">Start 7-day free trial</button>
+  <p class="small" style="text-align:center;margin-top:8px">Prototype preview — no real purchase here. In this prototype the trial button unlocks Premium so every program can be tested.</p>
+  <div class="row">
+    <button class="btn ghost small-btn" id="payClose">Not now</button>
+    <button class="btn ghost small-btn" id="payTerms">Terms · Privacy</button>
+  </div>
+</div></div>
+
+<!-- HINGE -->
+<div class="modal" id="hinge"><div class="sheet">
+  <span class="tag free">Free · Onboarding</span>
+  <h2 style="font-size:25px;margin:8px 0 4px">Learn the hinge</h2>
+  <p class="mut">The swing is a hinge with a float — not a squat, not a front raise. Three steps, lightest bell setting.</p>
+  <div class="stage"><div class="vidbox"><video id="hingeVid" muted loop playsinline preload="auto"></video></div></div>
+  <div class="move-row"><div><b>1 · Deadlift pattern</b><div class="small">Bell between your heels. Hips back, flat back, stand tall and squeeze.</div></div></div>
+  <div class="move-row"><div><b>2 · Hinge vs. squat</b><div class="small">Hips travel back like closing a car door with your hands full. Shins stay near-vertical.</div></div></div>
+  <div class="move-row"><div><b>3 · The float</b><div class="small">Snap the hips, let the bell float to chest height. Arms are ropes, not lifters.</div></div></div>
+  <div class="note"><b>Stop rule:</b> form breaks, the set is over. Back rounds, grip slips, bell path wanders — stop, rest, lighter next set.</div>
+  <button class="btn teal" id="hingePractice">▶ Practice hinge — light &amp; short</button>
+  <button class="btn ghost small-btn" id="hingeClose" style="margin-top:10px">Close</button>
+</div></div>
+
+<!-- SETUP -->
+<div class="modal" id="setup"><div class="sheet">
+  <span class="tag free">Welcome</span>
+  <h2 style="font-size:26px;margin:8px 0 4px">Pick your coach</h2>
+  <p class="mut">One button a day, follow the voice. Your coach demos every move in the app — pick who you want showing you the work. You can change anytime in Settings.</p>
+  <div class="coaches" id="setupCoaches"></div>
+  <p class="small">Beginner is the complete program, free forever — that's your starting level. Intermediate and Advanced live in Programs when you want more.</p>
+  <button class="btn" id="setupGo" disabled>Start with my coach</button>
+  <p class="small" style="text-align:center;margin-top:8px">No account. No ads. Progress lives on this device.</p>
+</div></div>
+
+<script>
+"use strict";
+/* Guarded storage: iOS in-app preview can throw on localStorage access. */
+var Store=(function(){var mem={},ok=false;
+  try{var k="__abs_test__";window.localStorage.setItem(k,"1");window.localStorage.removeItem(k);ok=true;}catch(e){ok=false;}
+  return{
+    get:function(k,d){try{if(ok){var v=window.localStorage.getItem(k);if(v!=null)return JSON.parse(v);}}catch(e){}
+      return (k in mem)?mem[k]:d;},
+    set:function(k,v){mem[k]=v;try{if(ok)window.localStorage.setItem(k,JSON.stringify(v));}catch(e){}},
+    del:function(k){delete mem[k];try{if(ok)window.localStorage.removeItem(k);}catch(e){}}
+  };})();
+
+var S={
+  settings:Store.get("abs.settings",{music:true,musicVol:55,voice:true,voiceVol:90,wrist:false}),
+  bell:Store.get("abs.bell",{type:"adjustable",min:10,max:40,step:5}),
+  done:Store.get("abs.done",{}),          /* {"abs-b-1":"2026-12-27", "kb-1":...} */
+  ratings:Store.get("abs.ratings",{}),
+  coach:Store.get("abs.coach",null),      /* "female" | "male" */
+  level:Store.get("abs.level","beginner"),
+  premium:Store.get("abs.premium",false), /* prototype unlock only */
+  setup:Store.get("abs.setup",false),
+  demo:false
+};
+function saveAll(){Store.set("abs.settings",S.settings);Store.set("abs.bell",S.bell);
+  Store.set("abs.done",S.done);Store.set("abs.ratings",S.ratings);
+  Store.set("abs.coach",S.coach);Store.set("abs.level",S.level);
+  Store.set("abs.premium",S.premium);Store.set("abs.setup",S.setup);}
+function $(id){return document.getElementById(id);}
+function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+
+/* ---------- Exercise library (all moves have a real 3D loop, both coaches) ----------
+   fam/rung = the brief's ladders. base = seconds for timed moves, reps = rep target
+   (pace = seconds per rep). wrist = straight-arm move; swap = forearm version used
+   when Wrist Saver is on. dir = asset folder when not loops-batch2. */
+var EX={
+/* warm-up / cool-down & flexibility */
+catcow:{n:"Cat-Cow",fam:"flex",rung:0,base:30,cue:"Slow waves through your back. Breathe out as you round, in as you dip."},
+marchingbridge:{n:"Marching Bridge",fam:"flex",rung:0,base:30,cue:"Hips up and level. Lift one foot at a time without tipping."},
+cobra:{n:"Cobra Stretch",fam:"flex",rung:0,base:30,cue:"Forearms down — lift your chest gently, hips stay on the floor."},
+kneehugs:{n:"Knee Hugs",fam:"flex",rung:0,base:30,cue:"Hug both knees in — rock gently, breathe out."},
+/* crunch family */
+deadbug:{n:"Dead Bug",fam:"crunch",rung:0,base:30,cue:"Low back pressed down — reach opposite arm and leg long, then switch."},
+crunch:{n:"Abdominal Crunch",fam:"crunch",rung:1,reps:12,dir:"loops-extra",cue:"Eyes to the ceiling, chin off your chest. Small lift, slow lower."},
+crosscrunch:{n:"Cross-Arm Crunch",fam:"crunch",rung:2,reps:12,cue:"Arms crossed on your chest — curl your shoulders up, slow on the way down."},
+longarmcrunch:{n:"Long-Arm Crunch",fam:"crunch",rung:3,reps:12,cue:"Arms long past your head — curl up and reach past your knees."},
+fullsitup:{n:"Full Sit-Up",fam:"crunch",rung:4,reps:10,cue:"Roll all the way up, one vertebra at a time — reach for your toes."},
+bicycle:{n:"Bicycle Crunch",fam:"crunch",rung:5,base:30,cue:"Elbow to opposite knee — pedal slow, twist from the ribs."},
+/* lower-abs family */
+reversecrunch:{n:"Reverse Crunch",fam:"lower",rung:0,reps:12,cue:"Knees to your chest — curl your hips just off the floor."},
+bentkneelegraise:{n:"Bent-Knee Leg Raise",fam:"lower",rung:1,base:30,cue:"Knees bent — lower your feet slow, lift without swinging."},
+straightlegraise:{n:"Straight Leg Raise",fam:"lower",rung:2,base:30,cue:"Legs straight — lower slow, stop before your back arches."},
+flutterkicks:{n:"Flutter Kicks",fam:"lower",rung:3,base:30,cue:"Small quick kicks just off the floor — low back stays down."},
+scissorkicks:{n:"Scissor Kicks",fam:"lower",rung:4,base:30,cue:"Long legs crossing over and under — slow and controlled."},
+wipers:{n:"Lying Windshield Wipers",fam:"lower",rung:5,base:30,cue:"Legs up — drop both feet side to side like wipers, shoulders down."},
+hollowhold:{n:"Hollow Hold",fam:"lower",rung:6,base:20,cue:"Arms and legs long, low back glued down — hold the banana shape."},
+/* oblique family */
+heeltouches:{n:"Heel Touches",fam:"oblique",rung:0,base:30,cue:"Shoulders up — reach side to side, tap each heel."},
+russiantwist:{n:"Russian Twist",fam:"oblique",rung:1,reps:12,cue:"Tall chest — rotate your ribs side to side, hips stay still."},
+sideplank_right:{n:"Side Plank — Right",fam:"oblique",rung:2,base:20,pair:"sideplank_left",cue:"Forearm down, body in one straight line — stack your feet."},
+sideplank_left:{n:"Side Plank — Left",fam:"oblique",rung:2,base:20,skip:1,cue:"Forearm down, body in one straight line — stack your feet."},
+sideplankdips:{n:"Side Plank Hip Dips",fam:"oblique",rung:3,reps:10,cue:"From side plank — dip your hip toward the floor, press back up."},
+plankhiptwists:{n:"Plank Hip Twists",fam:"oblique",rung:4,base:30,cue:"Forearm plank — roll your hips side to side, feet pivot."},
+/* plank family */
+plank:{n:"Forearm Plank",fam:"plank",rung:0,base:25,dir:"loops-extra",cue:"Elbows under shoulders, one long line head to heels. Breathe steady."},
+highplank:{n:"High Plank",fam:"plank",rung:1,base:30,wrist:1,swap:"plank",cue:"Hands under shoulders, one straight line — keep breathing."},
+shouldertaps:{n:"Plank Shoulder Taps",fam:"plank",rung:2,reps:12,wrist:1,swap:"plank",cue:"High plank — tap the opposite shoulder, hips stay level."},
+mountainclimber:{n:"Mountain Climber",fam:"plank",rung:3,base:30,wrist:1,swap:"plank",cue:"Drive one knee in at a time — hips low, steady rhythm."},
+commandoplank:{n:"Commando Plank",fam:"plank",rung:4,reps:10,wrist:1,swap:"plank",cue:"Forearms to hands and back down — one arm leads, hips stay quiet."},
+bearhold:{n:"Bear Hold",fam:"plank",rung:5,base:20,cue:"Hands and toes, knees hovering an inch — back flat, hold."},
+/* back-side family */
+glutebridge:{n:"Glute Bridge",fam:"back",rung:0,base:30,cue:"Drive through your heels — lift your hips, squeeze at the top."},
+onelegbridge:{n:"One-Leg Bridge",fam:"back",rung:1,reps:10,cue:"One leg long — lift through the planted heel, hips level."},
+birddog:{n:"Bird Dog",fam:"back",rung:2,base:30,cue:"Reach opposite arm and leg long — back stays flat and still."},
+supermanhold:{n:"Superman Hold",fam:"back",rung:3,base:20,cue:"Lift arms, chest and legs — hold and breathe."},
+/* kettlebell track */
+kbdeadlift:{n:"KB Deadlift",fam:"kb",rung:0,reps:8,pace:3,cue:"Hinge at the hips, flat back — stand tall and squeeze."},
+kbswing:{n:"KB Two-Hand Swing",fam:"kb",rung:1,reps:10,pace:1.8,cue:"Hike it back, snap your hips — let the bell float to chest height."},
+kb1hswing:{n:"KB One-Hand Swing",fam:"kb",rung:2,reps:10,pace:1.8,cue:"One hand on the bell — hips snap, shoulders stay square."},
+kbsnatch:{n:"KB Snatch",fam:"kb",rung:3,reps:8,pace:2.2,cue:"One smooth pull — punch the hand through, bell lands soft overhead."},
+kbdeadclean:{n:"KB Dead Clean",fam:"kb",rung:0,reps:8,pace:3,cue:"From the floor — hike and rack it soft at your chest."},
+kbclean:{n:"KB Clean",fam:"kb",rung:1,reps:8,pace:2.6,cue:"Swing, tame the arc — bell lands soft in the rack."},
+kbpress:{n:"KB Press",fam:"kb",rung:2,reps:6,pace:3,cue:"From the rack — press straight up, forearm vertical."},
+kbpushpress:{n:"KB Push Press",fam:"kb",rung:3,reps:8,pace:2.6,cue:"Dip with your legs, drive — let the legs help the press."},
+kbgobletsquat:{n:"KB Goblet Squat",fam:"kb",rung:0,reps:8,pace:3,cue:"Bell at your chest — sit down between your heels, elbows inside knees."},
+kbracksquat:{n:"KB Rack Squat",fam:"kb",rung:1,reps:8,pace:3,cue:"Bell racked — squat tall, wrist straight, chest up."},
+kboffsetsquat:{n:"KB Offset Squat",fam:"kb",rung:2,reps:8,pace:3,cue:"Bell hangs at one side — squat level, don't lean."},
+kbhalfgetup:{n:"KB Half Get-Up",fam:"kb",rung:0,reps:4,pace:6,cue:"Roll to your elbow, then your hand — eyes on the bell, sit tall."},
+kbgetup:{n:"KB Turkish Get-Up",fam:"kb",rung:1,reps:3,pace:10,cue:"Elbow, hand, sweep, kneel, stand — slow, eyes on the bell."},
+kbgetuppress:{n:"KB Get-Up + Press",fam:"kb",rung:2,reps:3,pace:11,cue:"Full get-up — at the top, lower the bell and press it once."},
+kbhalo:{n:"KB Halo",fam:"kb",rung:0,reps:6,pace:3.4,cue:"Bell by the horns — circle it tight around your head, ribs down."},
+kbfarmercarry:{n:"KB Farmer's Carry",fam:"kb",rung:0,base:40,cue:"Bell at your side — walk tall, grip hard, shoulders level."},
+kbrackcarry:{n:"KB Rack Carry",fam:"kb",rung:1,base:40,cue:"Bell racked — walk tall, wrist straight, breathe behind the bell."},
+kboverheadcarry:{n:"KB Overhead Carry",fam:"kb",rung:2,base:40,cue:"Bell locked out overhead — walk slow, ribs down."}
+};
+var COACHES={female:{label:"Female coach",short:"Female"},male:{label:"Male coach",short:"Male"}};
+function set(ex,dur){return{ex:ex,dur:dur};}
+function reps(ex,n,pace){return{ex:ex,reps:n,pace:pace||2.4,dur:n*(pace||2.4)};}
+function kbset(ex,n,lb,pace){var s=reps(ex,n,pace||EX[ex].pace||3);s.lb=lb;return s;}
+function kbtime(ex,dur,lb){var s=set(ex,dur);s.lb=lb;return s;}
+
+/* ---------- Levels & program generator ---------- */
+var LEVELS={
+ beginner:{id:"beginner",label:"Beginner",free:true,rest:25,work:1.0,rounds:1,slots:6,fin:40,
+   max:{crunch:2,lower:2,oblique:2,plank:2,back:1},
+   blurb:"The complete program: warm-ups, demos, voice coach, calendar. 10–15 min sessions. A real program you can finish, not a demo with padlocks."},
+ intermediate:{id:"intermediate",label:"Intermediate",free:false,rest:20,work:1.45,rounds:2,slots:6,fin:60,
+   max:{crunch:4,lower:4,oblique:3,plank:4,back:2},
+   blurb:"Harder variations up every ladder, two rounds, ~20 min sessions. Month 2+ generated programs and monthly themed drops."},
+ advanced:{id:"advanced",label:"Advanced",free:false,rest:15,work:2.0,rounds:3,slots:6,fin:90,
+   max:{crunch:5,lower:6,oblique:4,plank:5,back:3},
+   blurb:"Hardest variations and longer holds — the advanced signature. ~30 min sessions, shorter rests."}
+};
+var REST_DAYS={4:1,8:1,12:1,16:1,20:1,24:1,28:1};
+function focusFor(day){var t=0;for(var d=1;d<=day;d++)if(!REST_DAYS[d])t++;return "ABC"[(t-1)%3];}
+var FOCUS_NAME={A:"Crunch + plank",B:"Lower abs + back",C:"Obliques + full core"};
+var FOCUS_FAMS={A:["crunch","plank"],B:["lower","back"],C:["oblique","plank"]};
+function famPool(fam,maxRung){
+  return Object.keys(EX).filter(function(k){var e=EX[k];
+    return e.fam===fam&&e.rung<=maxRung&&!e.skip;})
+    .sort(function(a,b){return EX[a].rung-EX[b].rung;});
+}
+function mkSet(key,scale){
+  var e=EX[key];
+  if(S.settings.wrist&&e.swap){key=e.swap;e=EX[key];}
+  if(e.reps)return reps(key,Math.max(4,Math.round(e.reps*(1+(scale-1)*0.6))),e.pace);
+  return set(key,Math.max(10,Math.round(e.base*scale/5)*5));
+}
+function absSession(day,levelId){
+  var L=LEVELS[levelId||S.level],f=focusFor(day);
+  var monthScale=Math.min(1.3,1+(day-1)*0.01),scale=L.work*monthScale;
+  var lists=FOCUS_FAMS[f].map(function(fam){return famPool(fam,L.max[fam]);});
+  var pool=[],maxLen=0,i,r;
+  lists.forEach(function(l){if(l.length>maxLen)maxLen=l.length;});
+  for(r=0;r<maxLen;r++)lists.forEach(function(l){if(l[r])pool.push(l[r]);});
+  var occ=0;for(var d=1;d<day;d++)if(!REST_DAYS[d]&&focusFor(d)===f)occ++;
+  var off=pool.length?(occ*2)%pool.length:0;
+  var picks=[];for(i=0;i<L.slots;i++)picks.push(pool[(off+i)%pool.length]);
+  var sets=[set("catcow",30),set("deadbug",30),set("marchingbridge",30)];
+  for(var rd=0;rd<L.rounds;rd++)picks.forEach(function(k){
+    sets.push(mkSet(k,scale));
+    if(EX[k].pair)sets.push(mkSet(EX[k].pair,scale));
+  });
+  var pl=famPool("plank",L.max.plank),finKey=pl[pl.length-1];
+  if(S.settings.wrist&&EX[finKey].swap)finKey=EX[finKey].swap;
+  sets.push(set(finKey,Math.max(15,Math.round(L.fin*monthScale/5)*5)));
+  sets.push(set("cobra",30),set("kneehugs",30));
+  return{key:"abs-"+L.id.charAt(0)+"-"+day,level:L.id,
+    title:L.label+" Day "+day+" — Focus "+f,sub:FOCUS_NAME[f],sets:sets,rest:L.rest,kind:"abs"};
+}
+function restSession(day,levelId){
+  var L=LEVELS[levelId||S.level];
+  return{key:"rest-"+L.id.charAt(0)+"-"+day,level:L.id,title:"Day "+day+" — Rest day stretch",
+    sub:"Optional, gentle, no penalty either way",
+    sets:[set("catcow",40),set("cobra",40),set("kneehugs",40),set("deadbug",30)],rest:10,kind:"abs",noMark:true};
+}
+function currentDay(levelId){
+  var L=LEVELS[levelId||S.level];
+  for(var d=1;d<=30;d++){if(REST_DAYS[d])continue;if(!S.done["abs-"+L.id.charAt(0)+"-"+d])return d;}
+  return 30;
+}
+
+/* ---------- Kettlebell (Week 1 free, as v1) ---------- */
+function snapLb(v){var b=S.bell;v=Math.max(b.min,Math.min(b.max,v));
+  if(b.type==="fixed")return b.min;
+  var s=Math.max(1,b.step||5);return Math.max(b.min,Math.min(b.max,b.min+Math.round((v-b.min)/s)*s));}
+function lbAt(frac){return snapLb(S.bell.min+frac*(S.bell.max-S.bell.min));}
+function kbSessions(){return[
+ {key:"kb-1",title:"KB Day 1 — Hinge foundations",sub:"Deadlift + carry · grouped by weight",
+  sets:[kbset("kbdeadlift",8,lbAt(.45)),kbset("kbdeadlift",8,lbAt(.45)),
+        kbtime("kbfarmercarry",40,lbAt(.6)),kbtime("kbfarmercarry",40,lbAt(.6)),
+        kbset("kbdeadlift",6,lbAt(.45))],rest:40,kind:"kb"},
+ {key:"kb-2",title:"KB Day 2 — Squat & halo",sub:"Goblet squat, halo, deadlift",
+  sets:[kbset("kbhalo",6,lbAt(0),3.4),kbset("kbgobletsquat",8,lbAt(.35)),
+        kbset("kbgobletsquat",8,lbAt(.35)),kbset("kbdeadlift",8,lbAt(.45)),
+        kbtime("kbfarmercarry",40,lbAt(.6))],rest:40,kind:"kb"},
+ {key:"kb-3",title:"KB Day 3 — Swing intro",sub:"First swings, light and crisp",
+  sets:[kbset("kbdeadlift",6,lbAt(.45)),kbset("kbswing",10,lbAt(.4),1.8),
+        kbset("kbswing",10,lbAt(.4),1.8),kbset("kbgobletsquat",8,lbAt(.35)),
+        kbtime("kbfarmercarry",40,lbAt(.6))],rest:45,kind:"kb"}];}
+function hingeSession(){return{key:"kb-hinge",title:"Hinge practice",sub:"Light and short — pattern first",
+  sets:[kbset("kbdeadlift",6,lbAt(0)),kbset("kbdeadlift",6,lbAt(0)),kbtime("kbfarmercarry",30,lbAt(.25))],
+  rest:30,kind:"kb",noMark:true};}
+function nominalSecs(sess){var t=0;sess.sets.forEach(function(s,i){t+=5+s.dur+(i<sess.sets.length-1?sess.rest:0);});
+  return t+(sess.kind==="kb"?8:0);}
+
+/* ---------- Demo video plumbing ---------- */
+function loopBase(key){var e=EX[key];var dir=e&&e.dir?e.dir:"loops-batch2";
+  return dir+"/"+(S.coach||"female")+"/"+key;}
+function stillURL(key){return loopBase(key).replace(/\/([^\/]+)$/,"/still_$1")+".png";}
+function vidURL(key,vid){var webm=vid&&vid.canPlayType&&vid.canPlayType('video/webm; codecs="vp9"')!=="";
+  return loopBase(key)+(webm?".webm":".mp4");}
+function playSafe(vid){if(!vid)return;var p=vid.play();if(p)p.catch(function(){});}
+var demoBase=null;
+function setDemo(key){
+  var base=loopBase(key),vid=$("demoVid");
+  if(demoBase===base){playSafe(vid);return;}
+  demoBase=base;
+  $("demoStill").src=stillURL(key);
+  vid.poster=stillURL(key);
+  vid.classList.remove("on");
+  vid.src=vidURL(key,vid);
+  vid.load();
+  var reveal=function(){vid.classList.add("on");playSafe(vid);};
+  if(vid.readyState>=3)reveal();else vid.addEventListener("canplay",reveal,{once:true});
+}
+function preloadDemo(key){
+  if(!key)return;var pv=$("preVid"),b=loopBase(key);
+  if(pv.dataset.k!==b){pv.dataset.k=b;pv.src=b+".mp4";pv.load();}
+}
+
+/* ---------- Voice (speechSynthesis, guarded) ---------- */
+var Voice={ok:("speechSynthesis" in window),duckTimer:null,
+  speak:function(text){
+    if(!S.settings.voice||S.demo||!this.ok||!text)return;
+    try{
+      window.speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(text);
+      u.rate=1.02;u.volume=Math.max(0,Math.min(1,S.settings.voiceVol/100));
+      var vs=window.speechSynthesis.getVoices();
+      for(var i=0;i<vs.length;i++){if(/^en[-_]/i.test(vs[i].lang)&&/female|samantha|zira|google us english/i.test(vs[i].name)){u.voice=vs[i];break;}}
+      Music.duck(true);
+      u.onend=u.onerror=function(){Music.duck(false);};
+      window.speechSynthesis.speak(u);
+      clearTimeout(this.duckTimer);
+      this.duckTimer=setTimeout(function(){Music.duck(false);},Math.max(1500,text.length*95));
+    }catch(e){Music.duck(false);}
+  },
+  stop:function(){try{if(this.ok)window.speechSynthesis.cancel();}catch(e){}Music.duck(false);}
+};
+
+/* ---------- Procedural EDM music (WebAudio, 122 BPM — Derek's v2 pick) ---------- */
+var Music={ctx:null,gain:null,timer:null,step:0,nextT:0,playing:false,ducked:false,
+  bpm:122,
+  bassRoots:[110,87.31,130.81,98], /* A2 F2 C3 G2 */
+  chords:[[220,261.63,329.63],[174.61,220,261.63],[196,261.63,329.63],[196,246.94,293.66]], /* Am F C G */
+  noiseBuf:null,
+  ensure:function(){
+    if(this.ctx)return true;
+    try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+      this.ctx=new AC();this.gain=this.ctx.createGain();this.gain.connect(this.ctx.destination);
+      this.applyVol();return true;}catch(e){return false;}
+  },
+  applyVol:function(){if(this.gain)this.gain.gain.value=(S.settings.musicVol/100)*0.42*(this.ducked?0.28:1);},
+  duck:function(on){this.ducked=on;if(this.gain&&this.ctx){
+    try{this.gain.gain.cancelScheduledValues(this.ctx.currentTime);
+      this.gain.gain.linearRampToValueAtTime((S.settings.musicVol/100)*0.42*(on?0.28:1),this.ctx.currentTime+0.18);}catch(e){this.applyVol();}}},
+  noise:function(){
+    if(this.noiseBuf)return this.noiseBuf;
+    var len=this.ctx.sampleRate,buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate),d=buf.getChannelData(0);
+    for(var i=0;i<len;i++)d[i]=Math.random()*2-1;
+    this.noiseBuf=buf;return buf;},
+  kick:function(t){
+    var o=this.ctx.createOscillator(),g=this.ctx.createGain();
+    o.type="sine";
+    o.frequency.setValueAtTime(155,t);o.frequency.exponentialRampToValueAtTime(43,t+0.11);
+    g.gain.setValueAtTime(0.95,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.26);
+    o.connect(g);g.connect(this.gain);o.start(t);o.stop(t+0.3);},
+  hat:function(t,open){
+    var src=this.ctx.createBufferSource();src.buffer=this.noise();
+    src.playbackRate.value=0.9+Math.random()*0.2;
+    var f=this.ctx.createBiquadFilter();f.type="highpass";f.frequency.value=7000;
+    var g=this.ctx.createGain(),dur=open?0.24:0.045;
+    g.gain.setValueAtTime(open?0.13:0.05,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    src.connect(f);f.connect(g);g.connect(this.gain);
+    src.start(t,Math.random()*0.4);src.stop(t+dur+0.05);},
+  clap:function(t){
+    var src=this.ctx.createBufferSource();src.buffer=this.noise();
+    var f=this.ctx.createBiquadFilter();f.type="bandpass";f.frequency.value=1700;f.Q.value=1.1;
+    var g=this.ctx.createGain();
+    g.gain.setValueAtTime(0.20,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.11);
+    src.connect(f);f.connect(g);g.connect(this.gain);
+    src.start(t,Math.random()*0.4);src.stop(t+0.15);},
+  bass:function(t,freq){
+    var o=this.ctx.createOscillator(),f=this.ctx.createBiquadFilter(),g=this.ctx.createGain();
+    o.type="sawtooth";o.frequency.value=freq;
+    f.type="lowpass";f.frequency.value=520;f.Q.value=2;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.30,t+0.006);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.21);
+    o.connect(f);f.connect(g);g.connect(this.gain);o.start(t);o.stop(t+0.25);},
+  pluck:function(t,freq,vol){
+    var o=this.ctx.createOscillator(),f=this.ctx.createBiquadFilter(),g=this.ctx.createGain();
+    o.type="sawtooth";o.frequency.value=freq;
+    f.type="lowpass";f.frequency.value=2600;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+0.005);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.11);
+    o.connect(f);f.connect(g);g.connect(this.gain);o.start(t);o.stop(t+0.14);},
+  stab:function(t,bar){
+    var self=this;
+    this.chords[bar].forEach(function(fr){
+      [-5,0,5].forEach(function(cents){
+        var o=self.ctx.createOscillator(),f=self.ctx.createBiquadFilter(),g=self.ctx.createGain();
+        o.type="sawtooth";o.frequency.value=fr;o.detune.value=cents;
+        f.type="lowpass";f.frequency.value=1800;
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.075,t+0.008);
+        g.gain.exponentialRampToValueAtTime(0.001,t+0.22);
+        o.connect(f);f.connect(g);g.connect(self.gain);o.start(t);o.stop(t+0.26);});});},
+  schedule:function(){
+    var SPB=60/this.bpm/4; /* 16th notes at 122 bpm */
+    var arpPat=[0,1,2,1,0,2,1,2,0,1,2,1,0,2,1,2];
+    while(this.nextT<this.ctx.currentTime+0.35){
+      var s16=this.step%16,bar=Math.floor(this.step/16),loop=bar%8,cb=bar%4,t=this.nextT;
+      if(s16%4===0)this.kick(t);
+      if(s16%2===0)this.hat(t,false);
+      if(s16%4===2)this.hat(t,true);
+      if(loop>=2&&(s16===4||s16===12))this.clap(t);
+      if(s16%2===0)this.bass(t,this.bassRoots[cb]*((s16===6||s16===14)?2:1));
+      if(loop>=2)this.pluck(t,this.chords[cb][arpPat[s16]]*(loop>=4?2:1),loop>=6?0.075:0.06);
+      if((loop===4||loop===6)&&s16===0)this.stab(t,cb);
+      if(loop===7&&s16===14)this.stab(t,cb);
+      this.step++;this.nextT+=SPB;
+    }},
+  start:function(){
+    if(!S.settings.music||this.playing)return;
+    if(!this.ensure())return;
+    try{this.ctx.resume();}catch(e){}
+    this.applyVol();this.playing=true;this.step=0;this.nextT=this.ctx.currentTime+0.06;
+    var self=this;this.schedule();
+    this.timer=setInterval(function(){self.schedule();},120);},
+  stop:function(){this.playing=false;if(this.timer)clearInterval(this.timer);this.timer=null;},
+  suspend:function(){if(this.ctx)try{this.ctx.suspend();}catch(e){}},
+  resume:function(){if(this.ctx&&this.playing)try{this.ctx.resume();}catch(e){}},
+  beep:function(freq){ /* count-in beep, works even with music off */
+    if(!S.settings.voice&&!S.settings.music)return;
+    if(!this.ensure())return;
+    try{this.ctx.resume();}catch(e){}
+    var o=this.ctx.createOscillator(),g=this.ctx.createGain(),t=this.ctx.currentTime;
+    o.type="sine";o.frequency.value=freq||880;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.18,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.22);
+    o.connect(g);g.connect(this.ctx.destination);o.start(t);o.stop(t+0.25);}
+};
+
+/* ---------- Session player ---------- */
+var P={sess:null,phases:[],idx:0,elapsed:0,totalElapsed:0,total:0,playing:false,paused:false,
+       timer:null,lastTick:0,flags:{},endArmed:false};
+function buildPhases(sess){
+  var ph=[];
+  if(sess.kind==="kb")ph.push({kind:"intro",dur:9,set:null,
+    text:"Stop rule: form breaks, the set is over. Back rounds, grip slips, bell path wanders — stop, rest, go lighter next set."});
+  sess.sets.forEach(function(s,i){
+    ph.push({kind:"ready",dur:5,set:s,i:i});
+    ph.push({kind:"work",dur:s.dur,set:s,i:i});
+    if(i<sess.sets.length-1)ph.push({kind:"rest",dur:sess.rest,set:sess.sets[i+1],i:i+1,prev:s});
+  });
+  return ph;
+}
+function startSession(sess){
+  P.sess=sess;P.phases=buildPhases(sess);P.idx=0;P.elapsed=0;P.totalElapsed=0;
+  P.total=P.phases.reduce(function(a,p){return a+p.dur;},0);
+  P.playing=true;P.paused=false;P.endArmed=false;$("endBtn").textContent="End";
+  $("pauseBtn").textContent="⏸ Pause";
+  $("player").classList.add("on");document.body.style.overflow="hidden";
+  Music.start();
+  enterPhase(0);
+  P.lastTick=performance.now();
+  if(P.timer)clearInterval(P.timer);
+  P.timer=setInterval(tick,100);
+}
+function curPhase(){return P.phases[P.idx];}
+function phaseMove(ph){return ph&&ph.set?EX[ph.set.ex]:null;}
+function enterPhase(i){
+  P.idx=i;P.elapsed=0;P.flags={};
+  var ph=curPhase();if(!ph){finishSession();return;}
+  var mv=phaseMove(ph),next=P.sess.sets[ph.i+1];
+  var label=$("phaseLabel"),bell=$("bellCard");
+  bell.style.display="none";
+  if(ph.kind==="intro"){
+    label.textContent="Before we start";label.className="phase rest";
+    $("moveName").textContent="Form first";
+    $("cue").textContent=ph.text;
+    $("nextUp").innerHTML="First up: <b>"+EX[P.sess.sets[0].ex].n+"</b>";
+    setDemo("kbdeadlift");
+    Voice.speak(ph.text);
+  }else if(ph.kind==="ready"){
+    label.textContent="Get ready";label.className="phase";
+    $("moveName").textContent=mv.n;$("cue").textContent=mv.cue;
+    $("nextUp").innerHTML=ph.set.reps?("Target: <b>"+ph.set.reps+" reps</b>"):"";
+    if(ph.set.lb!=null){bell.style.display="block";
+      bell.textContent="🔔 Set your bell to "+ph.set.lb+" lb";}
+    setDemo(ph.set.ex);
+    Voice.speak((ph.i===0?"First up: ":"Next: ")+mv.n+". "+mv.cue+
+      (ph.set.lb!=null?" Set your bell to "+ph.set.lb+" pounds.":""));
+  }else if(ph.kind==="work"){
+    label.textContent="Go";label.className="phase";
+    $("moveName").textContent=mv.n;$("cue").textContent=mv.cue;
+    $("nextUp").innerHTML=next?("Next up: <b>"+EX[next.ex].n+"</b>"):"Last move — finish strong";
+    if(ph.set.lb!=null){bell.style.display="block";bell.textContent="🔔 Bell: "+ph.set.lb+" lb";}
+    setDemo(ph.set.ex);
+    if(next)preloadDemo(next.ex);
+    Music.beep(1175);Voice.speak("Go.");
+  }else{ /* rest */
+    label.textContent="Rest";label.className="phase rest";
+    $("moveName").textContent="Rest";
+    $("cue").textContent="Next: "+mv.n+" — "+mv.cue;
+    $("nextUp").innerHTML="Next up: <b>"+mv.n+"</b>"+(ph.set.reps?" · "+ph.set.reps+" reps":" · "+fmt(ph.set.dur));
+    if(ph.set.lb!=null&&ph.prev&&ph.prev.lb!==ph.set.lb){
+      bell.style.display="block";bell.textContent="🔔 Set your bell to "+ph.set.lb+" lb";}
+    setDemo(ph.set.ex);
+    Voice.speak("Rest. Next up: "+mv.n+". "+mv.cue+
+      (ph.set.lb!=null&&ph.prev&&ph.prev.lb!==ph.set.lb?" Set your bell to "+ph.set.lb+" pounds.":""));
+  }
+  renderPlayer();
+}
+function tick(){
+  if(!P.playing||P.paused)return;
+  var now=performance.now(),dt=(now-P.lastTick)/1000;P.lastTick=now;
+  var speed=S.demo?10:1;
+  P.elapsed+=dt*speed;P.totalElapsed+=dt*speed;
+  var ph=curPhase();if(!ph)return;
+  var remain=ph.dur-P.elapsed;
+  if(!S.demo){
+    var sec=Math.ceil(remain);
+    if(ph.kind==="ready"&&sec<=3&&sec>=1&&!P.flags["b"+sec]){P.flags["b"+sec]=1;Music.beep(880);}
+    if(ph.kind==="work"&&ph.dur>=20&&sec<=5&&sec>=1&&!P.flags["c"+sec]){
+      P.flags["c"+sec]=1;Voice.speak(String(sec));}
+    if(ph.kind==="work"&&ph.dur>=25&&!P.flags.half&&P.elapsed>=ph.dur/2){
+      P.flags.half=1;Voice.speak("Halfway.");}
+  }
+  if(remain<=0){enterPhase(P.idx+1);return;}
+  renderPlayer();
+}
+function renderPlayer(){
+  var ph=curPhase();if(!ph)return;
+  var remain=Math.max(0,ph.dur-P.elapsed);
+  if(ph.kind==="work"&&ph.set.reps){
+    var count=Math.min(ph.set.reps,Math.floor(P.elapsed/ph.set.pace)+1);
+    $("bigTime").textContent=count+" / "+ph.set.reps;
+    $("subTime").textContent="reps · steady pace"+(ph.set.lb!=null?" · "+ph.set.lb+" lb":"");
+  }else if(ph.kind==="intro"){
+    $("bigTime").textContent="✋";$("subTime").textContent="Skip when you're ready";
+  }else{
+    $("bigTime").textContent=fmt(Math.ceil(remain));
+    $("subTime").textContent=ph.kind==="work"?(ph.set.lb!=null?ph.set.lb+" lb · ":"")+"keep going":
+      ph.kind==="ready"?"get into position":"breathe · shake it out";
+  }
+  $("pFill").style.width=Math.min(100,(P.totalElapsed/P.total)*100)+"%";
+}
+function stopPlayer(){
+  P.playing=false;if(P.timer)clearInterval(P.timer);P.timer=null;
+  Voice.stop();Music.stop();
+  var v=$("demoVid");if(v)v.pause();
+  $("player").classList.remove("on");document.body.style.overflow="";
+}
+function streak(){
+  var days={};Object.keys(S.done).forEach(function(k){days[S.done[k]]=1;});
+  var n=0,d=new Date();
+  function key(x){return x.getFullYear()+"-"+("0"+(x.getMonth()+1)).slice(-2)+"-"+("0"+x.getDate()).slice(-2);}
+  if(!days[key(d)])d.setDate(d.getDate()-1);
+  while(days[key(d)]){n++;d.setDate(d.getDate()-1);}
+  return n;
+}
+function finishSession(){
+  var sess=P.sess;stopPlayer();
+  if(!sess.noMark)S.done[sess.key]=todayStr();
+  saveAll();
+  $("finishTitle").textContent=sess.title.split(" — ")[0]+" done 🎉";
+  $("finishLine").textContent=S.demo?"Demo-speed run — timers were fast-forwarded for testing.":
+    "Calendar checked. The plan waits for you tomorrow.";
+  $("finTime").textContent=fmt(nominalSecs(sess));
+  $("finMoves").textContent=sess.sets.length;
+  $("finStreak").textContent=streak();
+  $("rateLine").textContent="";
+  document.querySelectorAll(".rate button").forEach(function(b){
+    b.classList.toggle("sel",S.ratings[sess.key]===b.dataset.rate);});
+  $("finish").classList.add("on");document.body.style.overflow="hidden";
+  Voice.speak("Session complete. Nice work.");
+  renderAll();
+}
+$("pauseBtn").addEventListener("click",function(){
+  if(!P.playing)return;
+  P.paused=!P.paused;P.lastTick=performance.now();
+  this.textContent=P.paused?"▶ Resume":"⏸ Pause";
+  var v=$("demoVid");
+  if(P.paused){Voice.stop();Music.suspend();if(v)v.pause();}
+  else{Music.resume();if(S.settings.music)Music.start();playSafe(v);}
+});
+$("skipBtn").addEventListener("click",function(){if(P.playing){P.paused=false;
+  $("pauseBtn").textContent="⏸ Pause";Music.resume();enterPhase(P.idx+1);}});
+$("endBtn").addEventListener("click",function(){
+  if(!P.endArmed){P.endArmed=true;this.textContent="Tap again to end";
+    var b=this;setTimeout(function(){P.endArmed=false;b.textContent="End";},3000);return;}
+  stopPlayer();renderAll();});
+document.querySelectorAll(".rate button").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll(".rate button").forEach(function(x){x.classList.remove("sel");});
+    b.classList.add("sel");
+    if(P.sess){S.ratings[P.sess.key]=b.dataset.rate;saveAll();}
+    $("rateLine").textContent=b.dataset.rate==="easy"?"Noted — next session steps up a rung.":
+      b.dataset.rate==="hard"?"Noted — next session eases back. That's the plan working.":
+      "Perfect — next session builds right from here.";
+  });});
+$("finishDone").addEventListener("click",function(){
+  $("finish").classList.remove("on");document.body.style.overflow="";renderAll();});
+
+/* ---------- Rendering ---------- */
+var selDay=null;
+function moveChips(sess){
+  var seen={},out=[];
+  sess.sets.forEach(function(s){if(!seen[s.ex]){seen[s.ex]=1;out.push(EX[s.ex].n);}});
+  return out;
+}
+function setVid(vid,key){
+  if(!vid||!key)return;
+  var base=loopBase(key);
+  if(vid.dataset.k===base){playSafe(vid);return;}
+  vid.dataset.k=base;
+  vid.poster=stillURL(key);
+  vid.src=vidURL(key,vid);
+  vid.load();playSafe(vid);
+}
+/* day-detail preview cycler */
+var cyc={timer:null,keys:[],i:0};
+function stopCycler(){if(cyc.timer)clearInterval(cyc.timer);cyc.timer=null;
+  var v=$("dayVid");if(v)v.pause();}
+function startCycler(keys){
+  stopCycler();cyc.keys=keys;cyc.i=0;
+  var apply=function(){var v=$("dayVid");if(!v||!cyc.keys.length)return;
+    setVid(v,cyc.keys[cyc.i%cyc.keys.length]);cyc.i++;};
+  apply();cyc.timer=setInterval(apply,5000);
+}
+function renderHome(){
+  var L=LEVELS[S.level],day=currentDay(),sess=absSession(day);
+  $("dateLine").textContent=new Date().toLocaleDateString(undefined,
+    {weekday:"long",month:"long",day:"numeric"});
+  $("todayTag").textContent=L.free?(L.label+" · Free forever"):(L.label+" · Premium");
+  $("todayTag").className="tag "+(L.free?"free":"pro");
+  $("todayTitle").textContent="Day "+day+" — Focus "+focusFor(day);
+  $("todaySub").textContent=FOCUS_NAME[focusFor(day)]+" · about "+Math.round(nominalSecs(sess)/60)+
+    " min · warm-up + cool-down included"+(S.done[sess.key]?" · done ✓":"");
+  $("todayChips").innerHTML=moveChips(sess).slice(0,6).map(function(n){
+    return '<span class="chip">'+n+"</span>";}).join("");
+  var firstWork=sess.sets[3];
+  setVid($("homeVid"),firstWork.ex);
+  $("homeVidCap").textContent="Your "+(S.coach?COACHES[S.coach].short.toLowerCase():"")+
+    " coach demos "+EX[firstWork.ex].n+" — every move, before you start.";
+  var doneCount=Object.keys(S.done).length,absDone=0;
+  for(var d=1;d<=30;d++)if(S.done["abs-"+L.id.charAt(0)+"-"+d])absDone++;
+  $("statSessions").textContent=doneCount;
+  $("statStreak").textContent=streak();
+  $("streakPill").textContent="🔥 "+streak()+"-day streak";
+  $("statDay").textContent=day+"/30";
+  $("statLevel").textContent=L.label;
+  $("progBar").style.width=(absDone/23*100)+"%";
+  $("progLine").textContent=absDone===0?
+    L.label+" is "+(L.free?"the complete program, free forever":"unlocked")+" — finish it and the next month steps up.":
+    absDone+" of 23 training days done in "+L.label+". Rest days don't break anything.";
+  $("homeProgName").textContent="Abs — "+L.label+" 30 days";
+  $("homeProgSub").textContent=L.free?"Complete program, free forever. Warm-up included.":
+    "Premium program — harder moves, longer holds.";
+  $("startToday").onclick=function(){startSession(absSession(currentDay()));};
+}
+function levelSegHTML(el){
+  el.innerHTML="";
+  Object.keys(LEVELS).forEach(function(id){
+    var L=LEVELS[id],b=document.createElement("button");
+    b.className=S.level===id?"on":"";
+    b.innerHTML=L.label+(L.free?"":'<span class="lk">🔒 Premium</span>');
+    b.addEventListener("click",function(){pickLevel(id);});
+    el.appendChild(b);
+  });
+}
+function pickLevel(id){
+  if(!LEVELS[id].free&&!S.premium){openPaywall();return;}
+  S.level=id;saveAll();selDay=null;renderAll();
+}
+function renderCalendar(){
+  var L=LEVELS[S.level],day=currentDay();
+  $("calTitle").textContent=L.label;
+  levelSegHTML($("levelSeg"));
+  var grid=$("calGrid");grid.innerHTML="";
+  for(var d=1;d<=30;d++){
+    (function(d){
+      var b=document.createElement("button");b.className="day";
+      if(REST_DAYS[d]){b.classList.add("rest");b.innerHTML="<b>"+d+"</b><span>🌙 REST</span>";}
+      else{var f=focusFor(d),done=S.done["abs-"+L.id.charAt(0)+"-"+d];
+        b.innerHTML="<b>"+d+'</b><span class="f'+f+'">'+f+(done?" ✓":"")+"</span>";
+        if(done)b.classList.add("done");}
+      if(d===day&&!REST_DAYS[d])b.classList.add("today");
+      if(d===selDay)b.classList.add("sel");
+      b.addEventListener("click",function(){selDay=d;renderCalendar();});
+      grid.appendChild(b);
+    })(d);
+  }
+  var d=selDay||day,el=$("dayDetail");
+  stopCycler();
+  if(REST_DAYS[d]){
+    el.innerHTML="<h3>Day "+d+" — Rest 🌙</h3><p class='small' style='font-size:14px'>Recovery is part of the program. "+
+      "Want to move anyway? A gentle stretch, no streak pressure.</p>"+
+      "<button class='btn ghost small-btn' id='restStart'>Optional rest-day stretch · ~3 min</button>";
+    $("restStart").onclick=function(){startSession(restSession(d));};
+  }else{
+    var sess=absSession(d);
+    el.innerHTML="<h3>Day "+d+" — Focus "+focusFor(d)+" · "+FOCUS_NAME[focusFor(d)]+"</h3>"+
+      "<p class='small' style='font-size:14px'>About "+Math.round(nominalSecs(sess)/60)+" min · "+
+      sess.sets.length+" sets · form cues before every new move"+
+      (S.done[sess.key]?" · <b>done ✓</b>":"")+"</p>"+
+      "<div class='vidbox' style='margin:10px 0'><video id='dayVid' muted loop playsinline preload='metadata'></video></div>"+
+      sess.sets.map(function(s){return "<div class='move-row'><div>"+EX[s.ex].n+
+        "</div><div class='mut'>"+(s.reps?s.reps+" reps":fmt(s.dur))+"</div></div>";}).join("")+
+      "<button class='btn teal small-btn' id='dayStart' style='margin-top:12px'>▶ Start Day "+d+"</button>";
+    $("dayStart").onclick=function(){startSession(absSession(d));};
+    var keys=[];sess.sets.forEach(function(s){if(keys.indexOf(s.ex)<0)keys.push(s.ex);});
+    startCycler(keys);
+  }
+}
+function renderPrograms(){
+  var wrap=$("programList");wrap.innerHTML="";
+  Object.keys(LEVELS).forEach(function(id){
+    var L=LEVELS[id],card=document.createElement("div");card.className="card";
+    var cur=S.level===id;
+    card.innerHTML="<span class='tag "+(L.free?"free":"pro")+"'>"+(L.free?"Free forever":"Premium")+"</span>"+
+      "<h3 style='margin-top:8px'>Abs "+L.label+" — 30 days</h3>"+
+      "<p class='small' style='font-size:14px'>"+L.blurb+"</p>"+
+      (cur?"<p class='small'><b>Current program ✓</b></p>":"")+
+      "<button class='btn "+(cur?"ghost":"teal")+" small-btn'>"+
+      (L.free||S.premium?"Open "+L.label+" calendar":"See Premium")+"</button>";
+    card.querySelector("button").addEventListener("click",function(){
+      if(!L.free&&!S.premium){openPaywall();return;}
+      S.level=id;saveAll();selDay=null;renderAll();go("calendar");});
+    wrap.appendChild(card);
+  });
+}
+function renderKB(){
+  var b=S.bell;
+  $("bellType").value=b.type;$("bellMin").value=b.min;$("bellMax").value=b.max;$("bellStep").value=b.step;
+  $("bellLine").textContent=b.type==="adjustable"?
+    "Adjustable "+b.min+"–"+b.max+" lb in "+b.step+" lb steps. Sessions group sets by weight, so you change the dial at most 2–3 times.":
+    "Fixed "+b.min+" lb bell. Every set prescribes "+b.min+" lb; progression adds reps first.";
+  $("bellSummary").textContent=b.type==="adjustable"?
+    "Adjustable bell, "+b.min+"–"+b.max+" lb in "+b.step+" lb steps.":
+    "Fixed bell, "+b.min+" lb.";
+  var wrap=$("kbWeek");wrap.innerHTML="";
+  kbSessions().forEach(function(sess){
+    var card=document.createElement("div");card.className="card";
+    var weights=[];sess.sets.forEach(function(s){if(weights.indexOf(s.lb)<0)weights.push(s.lb);});
+    card.innerHTML="<h3>"+sess.title+(S.done[sess.key]?" ✓":"")+"</h3>"+
+      "<p class='small' style='font-size:14px'>"+sess.sub+" · about "+Math.round(nominalSecs(sess)/60)+" min</p>"+
+      sess.sets.map(function(s){return "<div class='move-row'><div>"+EX[s.ex].n+
+        "</div><div class='mut'>"+(s.reps?s.reps+" reps":fmt(s.dur))+" · <b>"+s.lb+" lb</b></div></div>";}).join("")+
+      "<p class='small'>Bell settings this session: "+weights.join(" → ")+" lb</p>"+
+      "<button class='btn teal small-btn' style='margin-top:8px'>▶ Start session</button>";
+    card.querySelector("button").onclick=function(){startSession(sess);};
+    wrap.appendChild(card);
+  });
+}
+function coachCardsHTML(el,selected,onPick){
+  el.innerHTML="";
+  Object.keys(COACHES).forEach(function(id){
+    var b=document.createElement("button");
+    b.className="coach"+(selected===id?" sel":"");
+    b.innerHTML="<img src='loops-batch2/"+id+"/still_kbdeadlift.png' alt='"+COACHES[id].label+"'>"+
+      "<b>"+COACHES[id].label+"</b><span class='small'>Demos every move</span>";
+    b.addEventListener("click",function(){onPick(id);});
+    el.appendChild(b);
+  });
+}
+function renderSettings(){
+  coachCardsHTML($("coachPick"),S.coach,function(id){
+    S.coach=id;saveAll();demoBase=null;renderAll();});
+  levelSegHTML($("levelSegSettings"));
+  var L=LEVELS[S.level];
+  $("levelNote").textContent="Current: "+L.label+" — "+(L.free?"free forever.":
+    S.premium?"Premium unlocked (prototype).":"Premium — locked until you reach for it.");
+  syncSettings();
+}
+function syncSettings(){
+  var s=S.settings;
+  $("musicTgl").classList.toggle("on",s.music);
+  $("voiceTgl").classList.toggle("on",s.voice);
+  $("wristTgl").classList.toggle("on",s.wrist);
+  $("musicVol").value=s.musicVol;$("voiceVol").value=s.voiceVol;
+  $("musicMini").classList.toggle("on",s.music);
+  $("voiceMini").classList.toggle("on",s.voice);
+  var demoTxt="🐇 "+(S.demo?"Demo speed: ON (10×)":"Demo speed: OFF");
+  $("demoToggleHome").textContent="🐇 Prototype "+(S.demo?"demo speed: ON (10×)":"demo speed: OFF");
+  $("demoToggleHome").classList.toggle("on",S.demo);
+  $("demoTogglePlayer").textContent=demoTxt;
+  $("demoTogglePlayer").classList.toggle("on",S.demo);
+}
+function renderAll(){renderHome();renderCalendar();renderPrograms();renderKB();renderSettings();}
+
+/* ---------- Navigation & wiring ---------- */
+function go(view){
+  if(view!=="calendar")stopCycler();
+  document.querySelectorAll(".view").forEach(function(v){v.classList.remove("on");});
+  $("v-"+view).classList.add("on");
+  document.querySelectorAll("nav button").forEach(function(b){
+    b.classList.toggle("on",b.dataset.go===view);});
+  window.scrollTo(0,0);
+  if(view==="calendar")renderCalendar();
+  if(view==="home")renderHome();
+}
+document.querySelectorAll("[data-go]").forEach(function(el){
+  el.addEventListener("click",function(){go(el.dataset.go);});});
+$("gearBtn").addEventListener("click",function(){go("settings");});
+function openPaywall(){$("paywall").classList.add("on");}
+$("premiumCard").addEventListener("click",openPaywall);
+document.querySelectorAll(".premiumBtn").forEach(function(b){b.addEventListener("click",openPaywall);});
+$("payClose").addEventListener("click",function(){$("paywall").classList.remove("on");});
+$("payBtn").addEventListener("click",function(){
+  S.premium=true;saveAll();
+  this.textContent="Premium unlocked (prototype) ✓";
+  var b=this;setTimeout(function(){$("paywall").classList.remove("on");
+    b.textContent="Start 7-day free trial";renderAll();},900);});
+$("payTerms").addEventListener("click",function(){
+  this.textContent="Terms · Privacy (in full app)";});
+$("hingeBtn").addEventListener("click",function(){
+  $("hinge").classList.add("on");setVid($("hingeVid"),"kbdeadlift");});
+function closeHinge(){$("hinge").classList.remove("on");var v=$("hingeVid");if(v)v.pause();}
+$("hingeClose").addEventListener("click",closeHinge);
+$("hingePractice").addEventListener("click",function(){
+  closeHinge();startSession(hingeSession());});
+["paywall","hinge"].forEach(function(id){
+  $(id).addEventListener("click",function(e){if(e.target===this){
+    if(id==="hinge")closeHinge();else this.classList.remove("on");}});});
+
+function toggleDemo(){S.demo=!S.demo;if(S.demo)Voice.stop();syncSettings();}
+$("demoToggleHome").addEventListener("click",toggleDemo);
+$("demoTogglePlayer").addEventListener("click",toggleDemo);
+$("musicTgl").addEventListener("click",function(){
+  S.settings.music=!S.settings.music;saveAll();syncSettings();
+  if(!S.settings.music)Music.stop();else if(P.playing&&!P.paused)Music.start();});
+$("voiceTgl").addEventListener("click",function(){
+  S.settings.voice=!S.settings.voice;saveAll();syncSettings();
+  if(!S.settings.voice)Voice.stop();});
+$("wristTgl").addEventListener("click",function(){
+  S.settings.wrist=!S.settings.wrist;saveAll();syncSettings();});
+$("musicVol").addEventListener("input",function(){
+  S.settings.musicVol=+this.value;saveAll();Music.applyVol();});
+$("voiceVol").addEventListener("input",function(){
+  S.settings.voiceVol=+this.value;saveAll();});
+$("musicMini").addEventListener("click",function(){$("musicTgl").click();});
+$("voiceMini").addEventListener("click",function(){$("voiceTgl").click();});
+["bellType","bellMin","bellMax","bellStep"].forEach(function(id){
+  $(id).addEventListener("change",function(){
+    S.bell={type:$("bellType").value,
+      min:Math.max(5,+$("bellMin").value||10),
+      max:Math.max(5,+$("bellMax").value||40),
+      step:Math.max(1,+$("bellStep").value||5)};
+    if(S.bell.max<S.bell.min)S.bell.max=S.bell.min;
+    saveAll();renderKB();});});
+$("resetBtn").addEventListener("click",function(){
+  ["abs.settings","abs.bell","abs.done","abs.ratings","abs.coach","abs.level","abs.premium","abs.setup"]
+    .forEach(function(k){Store.del(k);});
+  location.reload();});
+
+/* ---------- First-run setup ---------- */
+var setupPick=null;
+function renderSetup(){
+  coachCardsHTML($("setupCoaches"),setupPick,function(id){
+    setupPick=id;$("setupGo").disabled=false;renderSetup();});
+}
+$("setupGo").addEventListener("click",function(){
+  if(!setupPick)return;
+  S.coach=setupPick;S.setup=true;saveAll();
+  $("setup").classList.remove("on");demoBase=null;renderAll();});
+
+renderAll();
+if(!S.setup){renderSetup();$("setup").classList.add("on");}
+</script>
+</body>
+</html>
