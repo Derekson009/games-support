@@ -271,6 +271,8 @@ nav button.on{color:var(--teal-d);background:var(--soft)}
   <div class="card">
     <p class="small" style="font-size:14px">Abs Daily is account-free and offline-first: your progress lives on this device only. No ads, anywhere, ever. No weight or body metrics are tracked — progress is sessions, streaks and how the work feels.</p>
     <p class="small" style="font-size:14px"><b>Disclaimer:</b> consult a physician before beginning any exercise program. Stop if you feel pain. Kettlebell work adds its stop rule: form breaks, the set is over.</p>
+    <div class="switchrow" id="testerRow" style="display:none"><div><b>Tester unlock</b><div class="small">Playtest builds only — unlocks Premium programs + the full kettlebell track on this device</div></div>
+      <button class="tgl" id="testerTgl" aria-label="Tester unlock on or off"></button></div>
     <button class="btn ghost small-btn" id="resetBtn">Reset prototype data</button>
   </div>
 </section>
@@ -306,6 +308,7 @@ nav button.on{color:var(--teal-d);background:var(--soft)}
     <button class="btn ghost" id="skipBtn" style="flex:.9">Skip ⏭</button>
   </div>
   <div class="minirow">
+    <button class="mini" id="swapBtn">🔀 Swap move</button>
     <button class="mini" id="demoTogglePlayer">🐇 Demo speed: OFF</button>
     <button class="mini" id="musicMini">🎵 Music</button>
     <button class="mini" id="voiceMini">🗣 Voice</button>
@@ -333,6 +336,16 @@ nav button.on{color:var(--teal-d);background:var(--soft)}
   </div>
   <p class="small" id="rateLine" style="text-align:center;min-height:20px"></p>
   <button class="btn teal" id="finishDone" style="margin-top:10px">Done</button>
+</div></div>
+
+<!-- SWAP -->
+<div class="modal" id="swap"><div class="sheet">
+  <span class="tag free">Swap move</span>
+  <h2 style="font-size:24px;margin:8px 0 4px">Can't do this one?</h2>
+  <p class="mut">Swap it for another move from the same family — same time, same reps, same bell weight. The swap applies to every remaining set of this move in today's session.</p>
+  <p class="small">Current move: <b id="swapCur"></b></p>
+  <div id="swapList"></div>
+  <button class="btn ghost small-btn" id="swapClose" style="margin-top:12px">Keep current move</button>
 </div></div>
 
 <!-- PAYWALL -->
@@ -393,6 +406,11 @@ var Store=(function(){var mem={},ok=false;
     set:function(k,v){mem[k]=v;try{if(ok)window.localStorage.setItem(k,JSON.stringify(v));}catch(e){}},
     del:function(k){delete mem[k];try{if(ok)window.localStorage.removeItem(k);}catch(e){}}
   };})();
+
+/* PLAYTEST BUILD flag — true only in this playtest source. It gates the
+   Settings tester unlock (round 3). The production/Codemagic source must
+   ship with this set to false; never wire it to any store entitlement. */
+var PLAYTEST_BUILD=true;
 
 var S={
   settings:Store.get("abs.settings",{music:true,musicVol:55,voice:true,voiceVol:90,wrist:false}),
@@ -599,6 +617,7 @@ var Voice={ok:("speechSynthesis" in window),duckTimer:null,
     if(!S.settings.voice||S.demo||!this.ok||!text)return;
     try{
       window.speechSynthesis.cancel();
+      try{window.speechSynthesis.resume();}catch(e){} /* iOS can leave synthesis paused after cancel */
       var u=new SpeechSynthesisUtterance(text);
       u.rate=1.02;u.volume=Math.max(0,Math.min(1,S.settings.voiceVol/100));
       var vs=window.speechSynthesis.getVoices();
@@ -821,10 +840,25 @@ function renderPlayer(){
   $("pFill").style.width=Math.min(100,(P.totalElapsed/P.total)*100)+"%";
 }
 function stopPlayer(){
-  P.playing=false;if(P.timer)clearInterval(P.timer);P.timer=null;
-  Voice.stop();Music.stop();
+  /* Round-3 freeze hardening (Derek, 2026-12-29: app froze when he stopped
+     a workout on his iPhone). The headless stop paths are clean, so the
+     wedge is in a native call the old order made BEFORE closing the UI:
+     speechSynthesis.cancel() (Voice.stop) is a long-standing iOS/WKWebView
+     stall, and it ran first. Teardown is now pure-DOM first — timer,
+     flags, videos, overlay, scroll — and the native shutdowns (voice,
+     music) are deferred to the next tick, each guarded, so the app is
+     already home even if one of them stalls on device. */
+  P.playing=false;P.paused=false;P.endArmed=false;
+  if(P.timer)clearInterval(P.timer);P.timer=null;
   var v=$("demoVid");if(v)v.pause();
+  var pv=$("preVid");if(pv)pv.pause();
+  $("pauseBtn").textContent="⏸ Pause";
+  $("endBtn").textContent="End";
   $("player").classList.remove("on");document.body.style.overflow="";
+  setTimeout(function(){
+    try{Voice.stop();}catch(e){}
+    try{Music.stop();Music.suspend();}catch(e){}
+  },0);
 }
 function streak(){
   var days={};Object.keys(S.done).forEach(function(k){days[S.done[k]]=1;});
@@ -876,6 +910,91 @@ document.querySelectorAll(".rate button").forEach(function(b){
   });});
 $("finishDone").addEventListener("click",function(){
   $("finish").classList.remove("on");document.body.style.overflow="";renderAll();});
+
+/* ---------- Exercise swap (round 3, Derek 2026-12-29) ----------
+   Skip already moves past a move; Swap replaces it. Alternatives come
+   from the same family — for kettlebell moves, the same ladder group
+   (hinge / clean & press / squat / get-up / grind & carry) — and the set
+   keeps its exact reps, pace, duration and bell weight: only the move
+   changes. The swap is applied in place to every remaining set of that
+   move in the session, so the day program's structure and timing are
+   untouched (phases reference the same set objects). */
+var KB_GROUPS={kbdeadlift:"hinge",kbswing:"hinge",kb1hswing:"hinge",kbsnatch:"hinge",
+  kbdeadclean:"cleanpress",kbclean:"cleanpress",kbpress:"cleanpress",kbpushpress:"cleanpress",
+  kbgobletsquat:"squat",kbracksquat:"squat",kboffsetsquat:"squat",
+  kbhalfgetup:"getup",kbgetup:"getup",kbgetuppress:"getup",
+  kbhalo:"grind",kbfarmercarry:"grind",kbrackcarry:"grind",kboverheadcarry:"grind"};
+function swapGroup(key){var e=EX[key];if(!e)return null;
+  return e.fam==="kb"?(KB_GROUPS[key]||"kb"):e.fam;}
+function swapOptions(key){
+  var g=swapGroup(key);if(!g)return[];
+  return Object.keys(EX).filter(function(k){
+    return k!==key&&!EX[k].skip&&swapGroup(k)===g;})
+    .sort(function(a,b){
+      var d=Math.abs(EX[a].rung-EX[key].rung)-Math.abs(EX[b].rung-EX[key].rung);
+      return d||(EX[a].rung-EX[b].rung);});
+}
+var swapWasPaused=false;
+function pauseForSwap(){
+  swapWasPaused=P.paused;
+  if(P.paused)return;
+  P.paused=true;P.lastTick=performance.now();
+  $("pauseBtn").textContent="▶ Resume";
+  var v=$("demoVid");if(v)v.pause();
+  Voice.stop();Music.suspend();
+}
+function resumeAfterSwap(){
+  if(swapWasPaused)return;
+  P.paused=false;P.lastTick=performance.now();
+  $("pauseBtn").textContent="⏸ Pause";
+  Music.resume();if(S.settings.music)Music.start();
+  playSafe($("demoVid"));
+}
+function openSwap(){
+  if(!P.playing)return;
+  var ph=curPhase();if(!ph||!ph.set)return; /* intro phase: nothing to swap */
+  var curKey=ph.set.ex,opts=swapOptions(curKey),list=$("swapList");
+  pauseForSwap();
+  $("swapCur").textContent=EX[curKey].n;
+  list.innerHTML="";
+  if(!opts.length){
+    list.innerHTML="<p class='small'>No alternative in this family.</p>";
+  }
+  opts.forEach(function(k){
+    var b=document.createElement("button");
+    b.className="btn ghost small-btn";b.style.marginTop="8px";
+    b.textContent=EX[k].n;
+    b.addEventListener("click",function(){applySwap(curKey,k);});
+    list.appendChild(b);
+  });
+  $("swap").classList.add("on");
+}
+function closeSwap(){$("swap").classList.remove("on");resumeAfterSwap();}
+function applySwap(fromKey,toKey){
+  var ph=curPhase();if(!ph||!ph.set){closeSwap();return;}
+  var startIdx=ph.i; /* work/ready: this set; rest: the upcoming set */
+  for(var i=startIdx;i<P.sess.sets.length;i++){
+    if(P.sess.sets[i].ex===fromKey)P.sess.sets[i].ex=toKey;
+  }
+  $("swap").classList.remove("on");
+  var target=P.idx;
+  if(ph.kind!=="rest"){
+    var ri=P.phases.findIndex(function(p){return p.kind==="ready"&&p.i===startIdx;});
+    if(ri>=0)target=ri; /* restart the swapped set at its Get-ready phase */
+  }
+  enterPhase(target);
+  if(swapWasPaused){
+    P.paused=true;$("pauseBtn").textContent="▶ Resume";
+    var v=$("demoVid");if(v)v.pause();Music.suspend();
+  }else{
+    P.paused=false;P.lastTick=performance.now();
+  }
+  /* no extra announcement: the re-entered phase speaks the new move's
+     name, cue and bell callout itself */
+}
+$("swapBtn").addEventListener("click",openSwap);
+$("swapClose").addEventListener("click",closeSwap);
+$("swap").addEventListener("click",function(e){if(e.target===this)closeSwap();});
 
 /* ---------- Rendering ---------- */
 var selDay=null;
@@ -1056,6 +1175,8 @@ function syncSettings(){
   $("musicVol").value=s.musicVol;$("voiceVol").value=s.voiceVol;
   $("musicMini").classList.toggle("on",s.music);
   $("voiceMini").classList.toggle("on",s.voice);
+  $("testerRow").style.display=PLAYTEST_BUILD?"flex":"none";
+  $("testerTgl").classList.toggle("on",S.premium);
   var demoTxt="🐇 "+(S.demo?"Demo speed: ON (10×)":"Demo speed: OFF");
   $("demoToggleHome").textContent="🐇 Prototype "+(S.demo?"demo speed: ON (10×)":"demo speed: OFF");
   $("demoToggleHome").classList.toggle("on",S.demo);
@@ -1110,6 +1231,9 @@ $("voiceTgl").addEventListener("click",function(){
   if(!S.settings.voice)Voice.stop();});
 $("wristTgl").addEventListener("click",function(){
   S.settings.wrist=!S.settings.wrist;saveAll();syncSettings();});
+$("testerTgl").addEventListener("click",function(){
+  if(!PLAYTEST_BUILD)return; /* playtest-only unlock; inert in production */
+  S.premium=!S.premium;saveAll();renderAll();});
 $("musicVol").addEventListener("input",function(){
   S.settings.musicVol=+this.value;saveAll();Music.applyVol();});
 $("voiceVol").addEventListener("input",function(){
