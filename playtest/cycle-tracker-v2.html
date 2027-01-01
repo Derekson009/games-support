@@ -326,6 +326,13 @@ ul.tight li{margin:4px 0}
           <button class="btn ghost" id="btnDueOverride" style="flex:0 0 42%">Use this date</button>
         </div>
         <button class="btn ghost sm" id="btnDueClear" style="margin-top:8px;display:none">Clear my date (use the estimate)</button>
+        <p class="small" style="margin-top:12px">Last period used: <b id="pregLmpLine">—</b> <span id="pregLmpSrc"></span></p>
+        <p class="small">Know the date but never logged it? Set it here — it will be labeled as yours, like the due date above.</p>
+        <div class="row">
+          <input type="date" id="lmpOverride">
+          <button class="btn ghost" id="btnLmpSet" style="flex:0 0 42%">Use this last period</button>
+        </div>
+        <button class="btn ghost sm" id="btnLmpClear" style="margin-top:8px;display:none">Use my period log instead</button>
       </div>
 
       <div class="card">
@@ -740,7 +747,7 @@ function sampleState(){
   for(var i=0;i<lens.length;i++){cur=addD(cur,-lens[i]);starts.push(dstr(cur))}
   starts.reverse(); /* oldest → newest */
   var periods=starts.map(function(s,i){return{start:s,end:dstr(addD(parseD(s),(i%2?4:5)-1)),len:(i%2?4:5)}});
-  var pregLmp=dstr(addD(t,-97)); /* sample pregnancy: positive test logged earlier */
+  var pregLmp=dstr(addD(t,-97)); /* fallback last-period date, used only if the period log is empty — normally the pregnancy reads the log (pregLmp()) */
   var nowMs=Date.now(); /* sample contractions: three earlier today, about 11 min apart */
   var sampleCtr=[{start:nowMs-32*60000,end:nowMs-32*60000+55000},{start:nowMs-21*60000,end:nowMs-21*60000+62000},{start:nowMs-10*60000,end:nowMs-10*60000+58000}];
   return{
@@ -748,7 +755,7 @@ function sampleState(){
     ovTests:[],       /* {t:ms epoch, result:"negative"|"high"|"peak", photo:null|{thumb:dataURL|null,name}} — on-device only */
     periods:periods, /* last one is the current, still open cycle */
     days:{},          /* dstr -> {flow,cramps,mood,energy,headache,sleep,note} */
-    preg:{lmp:pregLmp,dueOverride:null,kicks:[],contractions:sampleCtr,appts:[
+    preg:{lmp:pregLmp,lmpSet:false,dueOverride:null,kicks:[],contractions:sampleCtr,appts:[
       {date:dstr(addD(t,6)),time:"09:30",note:"Midwife check-up"},
       {date:dstr(addD(t,27)),time:"13:00",note:"Anatomy scan"}]},
     rem:{period:false,fertile:false,appt:false,weekly:false},
@@ -918,12 +925,28 @@ function renderCal(){
 
 /* ---------- pregnancy ---------- */
 var WEEK_NOTES=["The earliest changes are underway, long before anything can be seen.","Major organs are beginning to form. Folic acid matters in these early weeks.","The embryo is about the size of a poppy seed.","Tiny buds that will become arms and legs are appearing.","The heart has begun to beat, though it's far too small to feel or hear at home.","Facial features are starting to take shape.","Small movements begin, but they're much too gentle to feel yet.","All essential organs have started forming.","Fingers and toes are forming; the tail-like structure is disappearing.","About the size of a cherry. Vital organs are in place and developing.","The baby can open and close its fingers.","Toenails and fingernails are growing. Many people have their first scan around now.","About the size of a lemon. Reflexes are developing.","The baby can make sucking motions. You may start to feel a little more energy.","Eyes and ears are moving into their final positions.","Some people feel the first fluttering movements around this time — many don't until later.","The baby can hear sounds muffled through the womb.","Hair is beginning to grow on the head.","About the size of a bell pepper. Movements often become easier to notice.","Halfway there. Many people have a detailed anatomy scan around now.","The baby swallows and produces urine as the kidneys work.","Taste buds are forming.","The baby's lungs are developing branches and air sacs.","Eyes can open and close. The baby responds to sounds more clearly.","About the size of a cauliflower. Sleep and wake cycles are forming.","Muscles and lungs keep maturing steadily.","The baby can blink and has eyelashes.","Brain development is rapid in this stretch.","The baby is gaining weight steadily now.","Survival outside the womb improves week by week from here, with medical care.","The baby's bones are hardening, except the skull, which stays flexible for birth.","Many babies settle into a head-down position in the coming weeks.","About the size of a coconut. The baby practices breathing movements.","Lungs continue to mature; the baby keeps gaining steadily.","The baby's brain and nervous system are still developing rapidly.","Considered early term soon — most organs are ready or nearly ready.","The baby is running out of room; movements feel more like rolls and pushes.","Full term approaches. The baby could arrive any time in the next several weeks.","Still growing and practicing for life outside — lungs, brain, and feeding reflexes.","Due week. Only a small share of babies arrive on the exact due date — before and after are both normal."];
+function pregLmp(){
+  /* ONE store (§1): the pregnancy's last-period date comes from the period
+     log — the most recent logged period start — so the two modes can never
+     drift apart. She can set a last-period date herself in pregnancy mode
+     (lmpSet, e.g. she knows it but never logged it); that one is hers and is
+     labeled as such. S.preg.lmp alone is only the fallback for an empty log. */
+  if(S.preg.lmpSet&&S.preg.lmp)return S.preg.lmp;
+  var last=S.periods[S.periods.length-1];
+  return (last&&last.start)||S.preg.lmp||dstr(today());
+}
 function pregCalc(){
   var med=cycleLengths().length?median(cycleLengths().slice(-6)):28;
-  var dueEst=addD(parseD(S.preg.lmp),280+(med-28));
+  var lmp=pregLmp();
+  var dueEst=addD(parseD(lmp),280+(med-28));
   var due=S.preg.dueOverride?parseD(S.preg.dueOverride):dueEst;
-  var wk=Math.floor(diffD(today(),parseD(S.preg.lmp))/7)+1;
-  return{due:due,dueEst:dueEst,week:Math.min(Math.max(wk,1),42),fromOverride:!!S.preg.dueOverride}
+  /* The week counts from the same anchor as the due date on screen. When she
+     sets a due date, the implied last period is due − 280 and the week counts
+     from there — before this fix the week always counted from LMP, so setting
+     a due date left the headline week frozen (Lexi's report, 2026-12-31). */
+  var anchor=S.preg.dueOverride?addD(due,-280):parseD(lmp);
+  var wk=Math.floor(diffD(today(),anchor)/7)+1;
+  return{due:due,dueEst:dueEst,lmp:lmp,lmpFromLog:!(S.preg.lmpSet&&S.preg.lmp),week:Math.min(Math.max(wk,1),42),fromOverride:!!S.preg.dueOverride}
 }
 var wbwShowing=null;
 function renderPreg(){
@@ -931,9 +954,12 @@ function renderPreg(){
   document.getElementById("pregWeek").textContent=c.week;
   document.getElementById("pregWeeksLeft").textContent=Math.max(0,40-c.week);
   document.getElementById("dueLine").textContent=fmtDL(dstr(c.due))+(c.fromOverride?" (your date)":"");
-  document.getElementById("dueBasis").textContent=c.fromOverride?"Using the date you set — it overrides the estimate.":"Calculated from your last period ("+fmtD(S.preg.lmp)+"), adjusted for your usual cycle length.";
+  document.getElementById("dueBasis").textContent=c.fromOverride?"Using the date you set — it overrides the estimate, and your week is counted from it.":"Calculated from your last period ("+fmtD(c.lmp)+"), adjusted for your usual cycle length.";
   document.getElementById("dueFromLmp").textContent=fmtDL(dstr(c.dueEst));
+  document.getElementById("pregLmpLine").textContent=fmtDL(c.lmp);
+  document.getElementById("pregLmpSrc").textContent=c.lmpFromLog?"— from your period log. Log or edit a period and this follows.":"— set by you below.";
   document.getElementById("btnDueClear").style.display=c.fromOverride?"block":"none";
+  document.getElementById("btnLmpClear").style.display=c.lmpFromLog?"none":"block";
   renderWbw();
   renderKicks();renderCtr();renderAppts();
 }
@@ -1150,6 +1176,11 @@ document.getElementById("btnDueOverride").addEventListener("click",function(){
   S.preg.dueOverride=v;save();renderPreg();toast("Due date set by you — it wins over the estimate");
 });
 document.getElementById("btnDueClear").addEventListener("click",function(){S.preg.dueOverride=null;save();renderPreg();toast("Back to the estimate from your last period")});
+document.getElementById("btnLmpSet").addEventListener("click",function(){
+  var v=document.getElementById("lmpOverride").value;if(!v){toast("Pick a date first");return}
+  S.preg.lmp=v;S.preg.lmpSet=true;save();renderPreg();toast("Last period set by you — your week counts from it");
+});
+document.getElementById("btnLmpClear").addEventListener("click",function(){S.preg.lmpSet=false;save();renderPreg();toast("Back to your period log for the last-period date")});
 document.getElementById("wbwPrev").addEventListener("click",function(){wbwShowing=Math.max(1,(wbwShowing||pregCalc().week)-1);renderWbw()});
 document.getElementById("wbwNext").addEventListener("click",function(){wbwShowing=Math.min(40,(wbwShowing||pregCalc().week)+1);renderWbw()});
 document.getElementById("kickStart").addEventListener("click",function(){kickSession=new Date();toast("Session started — tap as you feel movements")});
@@ -1230,7 +1261,7 @@ document.getElementById("btnRestore").addEventListener("click",function(){S=samp
 document.getElementById("btnDelete").addEventListener("click",function(){document.getElementById("delModal").classList.add("show")});
 document.getElementById("delNo").addEventListener("click",function(){document.getElementById("delModal").classList.remove("show")});
 document.getElementById("delYes").addEventListener("click",function(){
-  S.periods=[];S.days={};S.ovTests=[];S.preg={lmp:dstr(today()),dueOverride:null,kicks:[],contractions:[],appts:[]};
+  S.periods=[];S.days={};S.ovTests=[];S.preg={lmp:dstr(today()),lmpSet:false,dueOverride:null,kicks:[],contractions:[],appts:[]};
   ctrActive=null;clearInterval(ctrTick);
   save();document.getElementById("delModal").classList.remove("show");
   renderCycle();renderCal();setMode("cycle");toast("Everything deleted from this phone");
