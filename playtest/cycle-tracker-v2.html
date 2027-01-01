@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Cycle Tracker — Prototype v2</title>
 <style>
 :root{
@@ -34,7 +34,8 @@ html[data-theme="dark"]{
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
-#app{max-width:430px;margin:0 auto;padding:16px 14px 108px}
+html,body,button,.btn,.chip,.cal-day,input,select,textarea{touch-action:manipulation}
+#app{max-width:430px;margin:0 auto;padding:16px 14px 108px;padding-top:calc(16px + env(safe-area-inset-top,0px))}
 h1{font-size:26px;margin:0;letter-spacing:-.3px}
 h2{font-size:19px;margin:20px 0 8px}
 h3{font-size:16px;margin:0 0 4px}
