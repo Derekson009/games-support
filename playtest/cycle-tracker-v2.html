@@ -134,6 +134,8 @@ html[data-theme="dark"] .editlab{color:var(--sage)}
 .flagnote{color:var(--danger);font-size:13.5px;min-height:19px;margin:6px 0 0;line-height:1.4}
 .appt{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .appt:last-child{border-bottom:none}
+.apptrow{cursor:pointer}
+.apptdel{color:var(--danger);font-weight:800;font-size:12.5px;white-space:nowrap;cursor:pointer}
 /* tab bar */
 #tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;max-width:430px;margin:0 auto;z-index:20}
 #tabs button{flex:1;border:none;background:transparent;font-family:inherit;font-size:12px;font-weight:700;color:var(--mut);cursor:pointer;padding:6px 0 2px}
@@ -382,6 +384,7 @@ ul.tight li{margin:4px 0}
       <div class="card">
         <h3>Appointments</h3>
         <div id="apptList"></div>
+        <p class="small" style="margin-top:6px">Tap an appointment to reschedule it or delete it. Appointments live on this page only — they never go on your cycle calendar.</p>
         <div style="margin-top:12px">
           <div class="row">
             <input type="date" id="apptDate">
@@ -562,6 +565,22 @@ ul.tight li{margin:4px 0}
     <button class="btn sage" id="ovEditSave" style="margin-top:12px">Save</button>
     <button class="btn danger" id="ovEditDel" style="margin-top:10px">Delete this test</button>
     <button class="btn ghost" id="ovEditCancel" style="margin-top:10px">Cancel</button>
+  </div>
+</div>
+
+<div class="modal" id="apptModal">
+  <div class="sheet">
+    <h3>Edit appointment</h3>
+    <p class="small" style="font-size:14.5px">Reschedule it or fix the note — appointments stay on this pregnancy page only; they never go on your cycle calendar.</p>
+    <div class="fldlab">Date</div>
+    <input type="date" id="apptDateEdit">
+    <div class="fldlab">Time</div>
+    <input type="time" id="apptTimeEdit">
+    <div class="fldlab">What it's for</div>
+    <input type="text" id="apptNoteEdit" placeholder="What it's for — e.g. Midwife check-up">
+    <button class="btn sage" id="apptEditSave" style="margin-top:12px">Save</button>
+    <button class="btn danger" id="apptEditDel" style="margin-top:10px">Delete this appointment</button>
+    <button class="btn ghost" id="apptEditCancel" style="margin-top:10px">Cancel</button>
   </div>
 </div>
 
@@ -1042,8 +1061,29 @@ function updCtrSheetMeta(){
 function renderAppts(){
   var el=document.getElementById("apptList");
   if(!S.preg.appts.length){el.innerHTML="<p class='small'>No appointments yet.</p>";return}
-  el.innerHTML=S.preg.appts.slice().sort(function(a,b){return a.date<b.date?-1:1}).map(function(a){
-    return "<div class='appt'><div><b>"+fmtDL(a.date)+"</b><div class='small'>"+a.note+"</div></div><div class='small'>"+a.time+"</div></div>"}).join("");
+  var sorted=S.preg.appts.map(function(a,i){return {a:a,i:i}}).sort(function(x,y){
+    return x.a.date<y.a.date?-1:x.a.date>y.a.date?1:x.i-y.i});
+  el.innerHTML=sorted.map(function(x){
+    var a=x.a;
+    return "<div class='appt apptrow' data-i='"+x.i+"' role='button' aria-label='Edit this appointment'><div><b>"+fmtDL(a.date)+"</b><div class='small'>"+a.note+"</div></div><span style='display:flex;align-items:center;gap:10px'><span class='small'>"+a.time+"</span><span class='editlab'>Edit</span><span class='apptdel' data-del='"+x.i+"' role='button' aria-label='Delete this appointment'>Delete</span></span></div>"}).join("");
+}
+
+/* ---------- appointment editing (first-class, same as contractions/tests) ----------
+   Appointments live on the pregnancy page only — nothing here touches the cycle calendar. */
+var apptEdit=null; /* {idx} while the appointment editor sheet is open */
+function openApptEdit(idx){
+  var a=S.preg.appts[idx];if(!a)return;
+  apptEdit={idx:idx};
+  document.getElementById("apptDateEdit").value=a.date;
+  document.getElementById("apptTimeEdit").value=(a.time&&a.time!=="—")?a.time:"";
+  document.getElementById("apptNoteEdit").value=a.note||"";
+  document.getElementById("apptModal").classList.add("show");
+}
+function closeApptEdit(){apptEdit=null;document.getElementById("apptModal").classList.remove("show")}
+function delAppt(idx){ /* shared by the row's Delete control and the editor sheet */
+  if(!confirm("Delete this appointment? It can't be undone."))return false;
+  S.preg.appts.splice(idx,1);save();renderAppts();toast("Appointment deleted");
+  return true;
 }
 
 /* ---------- ovulation-test editor (editing is first-class, same as contractions) ---------- */
@@ -1237,6 +1277,25 @@ document.getElementById("apptAdd").addEventListener("click",function(){
   S.preg.appts.push({date:d,time:t||"—",note:n||"Appointment"});save();renderAppts();
   document.getElementById("apptNote").value="";toast("Appointment added");
 });
+document.getElementById("apptList").addEventListener("click",function(e){
+  var del=e.target.closest?e.target.closest("[data-del]"):null;
+  if(del){delAppt(+del.getAttribute("data-del"));return}
+  var r=e.target.closest?e.target.closest(".apptrow"):null;if(!r)return;
+  openApptEdit(+r.getAttribute("data-i"));
+});
+document.getElementById("apptEditSave").addEventListener("click",function(){
+  if(!apptEdit)return;
+  var d=document.getElementById("apptDateEdit").value,t=document.getElementById("apptTimeEdit").value,n=document.getElementById("apptNoteEdit").value.trim();
+  if(!d){toast("Pick a date for the appointment");return}
+  var a=S.preg.appts[apptEdit.idx];if(!a){closeApptEdit();return}
+  a.date=d;a.time=t||"—";a.note=n||"Appointment";
+  closeApptEdit();save();renderAppts();toast("Appointment updated");
+});
+document.getElementById("apptEditDel").addEventListener("click",function(){
+  if(!apptEdit)return;
+  if(delAppt(apptEdit.idx))closeApptEdit();
+});
+document.getElementById("apptEditCancel").addEventListener("click",function(){closeApptEdit()});
 
 /* settings events */
 document.querySelectorAll(".remTgl").forEach(function(t){
