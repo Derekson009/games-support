@@ -1058,6 +1058,14 @@ function updCtrSheetMeta(){
   document.getElementById("ctrDurLab").textContent=dur>0?("Lasts "+fmtDur(dur)+"."):"";
   document.getElementById("ctrFlag").textContent=dur<=0?"The end is before the start — saving will set the length to 30 seconds.":"";
 }
+function fmtTime12(t){ /* display only: stored times stay "HH:MM" 24-hour (the time input needs that);
+   the list shows 12-hour AM/PM — "14:30" → "2:30 PM", "09:05" → "9:05 AM", "—" unchanged */
+  if(!t||t==="—")return "—";
+  var m=/^(\d{1,2}):(\d{2})/.exec(t);if(!m)return t;
+  var h=+m[1];if(h<0||h>23)return t;
+  var ap=h<12?"AM":"PM";var h12=h%12;if(h12===0)h12=12;
+  return h12+":"+m[2]+" "+ap;
+}
 function renderAppts(){
   var el=document.getElementById("apptList");
   if(!S.preg.appts.length){el.innerHTML="<p class='small'>No appointments yet.</p>";return}
@@ -1065,7 +1073,7 @@ function renderAppts(){
     return x.a.date<y.a.date?-1:x.a.date>y.a.date?1:x.i-y.i});
   el.innerHTML=sorted.map(function(x){
     var a=x.a;
-    return "<div class='appt apptrow' data-i='"+x.i+"' role='button' aria-label='Edit this appointment'><div><b>"+fmtDL(a.date)+"</b><div class='small'>"+a.note+"</div></div><span style='display:flex;align-items:center;gap:10px'><span class='small'>"+a.time+"</span><span class='editlab'>Edit</span><span class='apptdel' data-del='"+x.i+"' role='button' aria-label='Delete this appointment'>Delete</span></span></div>"}).join("");
+    return "<div class='appt apptrow' data-i='"+x.i+"' role='button' aria-label='Edit this appointment'><div><b>"+fmtDL(a.date)+"</b><div class='small'>"+a.note+"</div></div><span style='display:flex;align-items:center;gap:10px'><span class='small'>"+fmtTime12(a.time)+"</span><span class='editlab'>Edit</span><span class='apptdel' data-del='"+x.i+"' role='button' aria-label='Delete this appointment'>Delete</span></span></div>"}).join("");
 }
 
 /* ---------- appointment editing (first-class, same as contractions/tests) ----------
