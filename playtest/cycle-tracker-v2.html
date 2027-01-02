@@ -20,10 +20,13 @@
   --cal-ovul-bg:#6c3483; --cal-ovul-ink:#ffffff;
   --danger:#b0483e; --rad:18px;
   --shadow:0 3px 0 rgba(51,48,42,.06);
+  --bgbar:rgba(246,243,236,.78);
   /* safe-area insets: env() is the source; the probe script at the end of
      <body> overrides these vars if env() reads 0 inside the native WebView
      (Capacitor contentInset "never" can zero them — header slid under the
-     status bar in TestFlight build 1.0 (3) investigation, 2027-01-01). */
+     status bar in TestFlight build 1.0 (3) investigation, 2027-01-01).
+     These vars now serve the modal sheets only; the header's clearance
+     comes from the frosted bar's fixed native allowances (see #topbar). */
   --sat:env(safe-area-inset-top,0px);
   --sab:env(safe-area-inset-bottom,0px);
 }
@@ -38,12 +41,13 @@ html[data-theme="dark"]{
   --cal-fert-bg:#1a5276; --cal-fert-ink:#aed6f1;
   --cal-ovul-bg:#8e44ad; --cal-ovul-ink:#ffffff;
   --shadow:0 3px 0 rgba(0,0,0,.25);
+  --bgbar:rgba(29,28,24,.78);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
 html,body,button,.btn,.chip,.cal-day,input,select,textarea{touch-action:manipulation}
-#app{max-width:430px;margin:0 auto;padding:16px 14px 108px;padding-top:calc(16px + var(--sat,env(safe-area-inset-top,0px)))}
+#app{max-width:430px;margin:0 auto;padding:16px 14px 108px;padding-top:calc(var(--barh,80px) + 14px)}
 h1{font-size:26px;margin:0;letter-spacing:-.3px}
 h2{font-size:19px;margin:20px 0 8px}
 h3{font-size:16px;margin:0 0 4px}
@@ -52,6 +56,24 @@ p{margin:6px 0}
 .mut{color:var(--mut)}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .pill{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;white-space:nowrap}
+/* Frosted fixed header bar (Derek's call, 2027-01-01): the header used to
+   sit in the page flow, padded by env(safe-area-inset-top) — which reads 0
+   in the native WebView (Capacitor contentInset "never"), so the title
+   slid under the status bar in TestFlight builds 1.0 (3) and 1.0 (4).
+   Now the header lives in a fixed translucent bar with backdrop blur (the
+   Muse app's pattern); page content scrolls beneath it and #app pads
+   itself by the bar's measured height (--barh, published by the probe
+   script at the end of <body>). The status-bar clearance does NOT come
+   from env(): in the native app the probe adds a `native` class to
+   <html> and the bar takes a fixed 50px status-bar allowance on top of
+   its normal 12px top padding; in a browser (no status bar over the
+   page) it keeps the plain 12px. The tab bar gets the same treatment:
+   a fixed 34px home-indicator allowance in native instead of relying on
+   --sab alone. The legacy --sat/--sab env()/probe vars remain as a
+   secondary layer for the modal sheets, where they were already working. */
+#topbar{position:fixed;top:0;left:0;right:0;max-width:430px;margin:0 auto;z-index:30;padding:12px 14px 10px;background:var(--bgbar);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid var(--line)}
+html.native #topbar{padding-top:calc(12px + 50px)}
+html.native #tabs{padding-bottom:calc(8px + 34px)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:16px;margin:12px 0;box-shadow:var(--shadow)}
 .safecard{background:var(--sage-soft);border:1px solid var(--sage);box-shadow:none}
 .safecard.crisis{background:var(--plum-soft);border-color:var(--plum)}
@@ -213,7 +235,7 @@ ul.tight li{margin:4px 0}
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="splash-inner"><div class="splash-name">Ironwood <span>Intelligence</span></div><div class="splash-rule"></div></div></div>
-<div id="app">
+<header id="topbar">
   <div class="top">
     <div>
       <h1>Cycle Tracker</h1>
@@ -221,7 +243,8 @@ ul.tight li{margin:4px 0}
     </div>
     <span class="pill">🔒 On this phone only</span>
   </div>
-
+</header>
+<div id="app">
   <!-- first-run promise / disclaimer banner -->
   <div class="card" id="welcomeCard">
     <h3>Your cycle stays on your phone.</h3>
@@ -2294,18 +2317,28 @@ document.querySelectorAll(".remTgl").forEach(function(t){t.checked=!!S.rem[t.get
 setMode(S.mode||"cycle");renderCycle();renderCal();
 </script>
 <script>
-/* Safe-area probe + fallback (2027-01-01).
-   The layout pads itself with env(safe-area-inset-*) via the --sat/--sab
-   variables. Inside some WKWebView hosts env() reads 0 even with
-   viewport-fit=cover (Capacitor's ios.contentInset "never" maps to
-   UIScrollViewContentInsetAdjustmentBehavior.never, which is documented to
-   zero the insets the page receives) — the header then slides under the
-   status bar. This probe measures what env() ACTUALLY returns; if it is 0
-   while running as the native iOS app on a full-screen (notch / Dynamic
-   Island) iPhone, it substitutes the standard insets for that class of
-   device (top 50px clears every notch-era status bar when added to the
-   app's own 16px; bottom 34px is the home-indicator inset). In a browser,
-   or wherever env() works, the probe changes nothing. */
+/* Safe-area probe + frosted-bar fitting (2027-01-01).
+   Two layers:
+   1. The frosted header bar (#topbar) never trusts env() for its top
+      clearance. When this probe detects the native Capacitor iOS app it
+      adds a `native` class to <html>, and CSS gives the bar a fixed 50px
+      status-bar allowance on top of its normal 12px padding (and the tab
+      bar a fixed 34px home-indicator allowance). In a browser there is
+      no class and no allowance — a web page has no status bar over it.
+      fitTopbar() then measures the bar and publishes --barh so #app can
+      pad itself clear of the fixed bar. This layer is correct in native
+      even if env() returns 0.
+   2. Legacy layer: the layout also pads the modal sheets with
+      env(safe-area-inset-*) via the --sat/--sab variables. Inside some
+      WKWebView hosts env() reads 0 even with viewport-fit=cover
+      (Capacitor's ios.contentInset "never" maps to
+      UIScrollViewContentInsetAdjustmentBehavior.never, which is
+      documented to zero the insets the page receives). The probe
+      measures what env() ACTUALLY returns; if it is 0 while running as
+      the native iOS app on a full-screen (notch / Dynamic Island)
+      iPhone, it substitutes the standard insets for that class of
+      device (top 50px; bottom 34px is the home-indicator inset). In a
+      browser, or wherever env() works, the probe changes nothing. */
 (function(){
   function probeTop(){
     var d=document.createElement("div");
@@ -2323,15 +2356,23 @@ setMode(S.mode||"cycle");renderCycle();renderCal();
     d.remove();
     return v;
   }
+  function fitTopbar(){
+    try{
+      var b=document.getElementById("topbar");
+      if(b)document.documentElement.style.setProperty("--barh",b.offsetHeight+"px");
+    }catch(e){/* #app keeps its CSS fallback offset; never break the app over this */}
+  }
   function applySafeAreaFallback(){
     try{
       var root=document.documentElement;
       var inApp=!!(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==="ios");
+      if(inApp)root.classList.add("native");
       /* every iPhone with a CSS screen height >= 812pt has a notch or
          Dynamic Island and a top inset of at least 44px; smaller screens
-         (iPhone SE / 8 class) have a 20px status bar the 16px app padding
-         plus normal flow already clears well enough, and env() is not
-         needed there. */
+         (iPhone SE / 8 class) have a 20px status bar, and env() is not
+         needed there. The legacy var substitution stays gated on this;
+         the `native` class above does not — the frosted bar's fixed
+         allowances are harmless on any native screen. */
       var fullScreenIPhone=window.screen&&window.screen.height>=812&&window.devicePixelRatio>=2;
       if(inApp&&fullScreenIPhone&&probeTop()===0){
         root.style.setProperty("--sat","50px");
@@ -2340,10 +2381,13 @@ setMode(S.mode||"cycle");renderCycle();renderCal();
         root.style.setProperty("--sab","34px");
       }
     }catch(e){/* layout still has the env() values; never break the app over this */}
+    fitTopbar();
   }
   window.__applySafeAreaFallback=applySafeAreaFallback;
+  window.__fitTopbar=fitTopbar;
   applySafeAreaFallback();
   window.addEventListener("resize",applySafeAreaFallback);
+  window.addEventListener("load",applySafeAreaFallback);
 })();
 </script>
 <script>
