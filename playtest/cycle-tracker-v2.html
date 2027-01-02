@@ -45,6 +45,12 @@ p{margin:6px 0}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .pill{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;white-space:nowrap}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.safecard{background:var(--sage-soft);border:1px solid var(--sage);box-shadow:none}
+.safecard.crisis{background:var(--plum-soft);border-color:var(--plum)}
+.safecard h3{margin-bottom:6px}
+.safecard a{color:var(--sage-d);font-weight:700}
+.safecard.crisis a{color:var(--plum)}
+.safecard .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .hero{background:linear-gradient(150deg,var(--sage),var(--sage-d));color:#fff;border:none}
 .hero .small{color:#e6efe2}
 .hero h2{margin:2px 0 6px;font-size:23px;color:#fff}
@@ -209,8 +215,13 @@ ul.tight li{margin:4px 0}
       <button id="modePreg">Pregnancy mode</button>
     </div>
 
+    <!-- safety signposting: crisis card (either mode; rendered by renderSafety) -->
+    <div class="card safecard crisis" id="crisisCard" style="display:none"></div>
+
     <!-- CYCLE HOME -->
     <div id="cycleHome">
+      <!-- safety signposting: lingering-symptom note (rendered by renderSafety) -->
+      <div class="card safecard" id="cycleSafetyNote" style="display:none"></div>
       <div class="card hero">
         <div class="small" id="cycleDayLine">Cycle day 17</div>
         <h2>Next period window</h2>
@@ -314,6 +325,9 @@ ul.tight li{margin:4px 0}
 
     <!-- PREGNANCY HOME -->
     <div id="pregHome" style="display:none">
+      <!-- safety signposting: acute red-flag card + lingering-symptom note (rendered by renderSafety) -->
+      <div class="card safecard" id="pregSafetyCard" style="display:none"></div>
+      <div class="card safecard" id="pregPersistNote" style="display:none"></div>
       <div class="card hero" style="background:linear-gradient(150deg,var(--plum),#4e4059)">
         <div class="small">Pregnancy mode</div>
         <div class="weekbig">Week <span id="pregWeek">14</span></div>
@@ -407,6 +421,8 @@ ul.tight li{margin:4px 0}
   <!-- ============ CALENDAR ============ -->
   <section class="screen" id="scr-cal">
     <h2 style="margin-top:6px">Calendar</h2>
+    <!-- safety signposting: same lingering-symptom note as the cycle home (rendered by renderSafety) -->
+    <div class="card safecard" id="calSafetyNote" style="display:none"></div>
     <div class="card">
       <div class="cal-head">
         <button id="calPrev" aria-label="Previous month">‹</button>
@@ -779,6 +795,7 @@ function sampleState(){
       {date:dstr(addD(t,6)),time:"09:30",note:"Midwife check-up"},
       {date:dstr(addD(t,27)),time:"13:00",note:"Anatomy scan"}]},
     rem:{period:false,fertile:false,appt:false,weekly:false},
+    safety:{dismissed:{}}, /* signposting (§6): flag key -> ms epoch dismissed; a dismissed flag stays quiet for 7 days */
     wording:"plain", dark:false, welcomed:false
   };
 }
@@ -788,6 +805,7 @@ function load(){try{var r=Store.get(KEY);if(r){S=JSON.parse(r);return}}catch(e){
 load();
 if(S.preg&&!S.preg.contractions)S.preg.contractions=[]; /* older saved state predates the contraction counter */
 if(!S.ovTests)S.ovTests=[]; /* older saved state predates ovulation-test logging */
+if(!S.safety||!S.safety.dismissed)S.safety={dismissed:{}}; /* older saved state predates safety signposting */
 if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches&&!Store.get(KEY+"-themed")){/* leave default light; user toggle rules */}
 
 /* ---------- prediction engine (§3: median, windows, stated confidence) ---------- */
@@ -900,6 +918,7 @@ function renderCycle(){
     row.querySelectorAll(".chip").forEach(function(c){c.classList.toggle("on",!!rec&&rec[k]===c.getAttribute("data-v"))});
   });
   document.getElementById("dayNote").value=rec&&rec.note?rec.note:"";
+  renderSafety();
 }
 
 /* ---------- render: calendar ---------- */
@@ -941,6 +960,7 @@ function renderCal(){
   }
   document.getElementById("cycleSummary").textContent=L.length?("Median cycle: "+median(L.slice(-6))+" days · from your last "+L.length+" completed cycles."):"Log two period starts and predictions begin.";
   renderChart();
+  renderSafety();
 }
 
 /* ---------- pregnancy ---------- */
@@ -982,6 +1002,7 @@ function renderPreg(){
   document.getElementById("btnLmpClear").style.display=c.lmpFromLog?"none":"block";
   renderWbw();
   renderKicks();renderCtr();renderAppts();
+  renderSafety();
 }
 var WEEK_SIZES=["a grain of sand","a pinhead","a vanilla seed","a poppy seed","a sesame seed","a lentil","a blueberry","a raspberry","a cherry","a strawberry","a lime","a plum","a lemon","a peach","an apple","an avocado","a pear","a bell pepper","a tomato","a banana","a carrot","a papaya","a grapefruit","a cantaloupe","a cauliflower","a head of lettuce","a cabbage","an eggplant","a butternut squash","a coconut","a pineapple","a large squash","a jackfruit","a honeydew melon","a bunch of Swiss chard","a romaine lettuce heart","a winter melon","a small watermelon","a pumpkin","a watermelon"];
 function renderWbw(){
@@ -1095,6 +1116,135 @@ function delAppt(idx){ /* shared by the row's Delete control and the editor shee
   return true;
 }
 
+/* ---------- safety signposting (§6; Derek's rule, 2027-01-01) ----------
+   "If severe headaches, poor sleep and things that should only last a week
+   but are lasting two weeks or more, and/or are writing trigger words, we
+   suggest contacting a professional."
+   Two kinds of trigger, all checked ON-DEVICE over her own logs — nothing
+   ever leaves the phone, and the copy says so:
+   - ACUTE pregnancy warning signs — heavy bleeding, vision changes, severe
+     pain, fever, reduced baby movement — plus clear self-harm words in a
+     note fire on FIRST logging. No waiting two weeks for these.
+   - LINGERING symptoms — strong headaches, poor sleep — fire only when the
+     pattern has lasted two weeks or more: at least 3 logged symptom days
+     inside the last 28 days, spanning at least 14 days, the latest inside
+     the last 7. Applies in both modes (cycle note; pregnancy note).
+   Copy is never diagnostic: it names what she logged, suggests a
+   professional, and every card is dismissible — a dismissal quiets that
+   flag for 7 days. */
+var SAFETY_QUIET_MS=7*86400000;   /* dismissal suppression per flag */
+var SAFETY_SCAN_DAYS=7;           /* acute + crisis: logs from the last 7 days */
+var SAFETY_PERSIST_WINDOW=28;     /* lingering: look at the last 28 days */
+var SAFETY_PERSIST_SPAN=14;       /* ...spanning at least 14 days */
+var SAFETY_PERSIST_MIN=3;         /* ...on at least 3 logged days */
+var SAFETY_PERSIST_RECENT=7;      /* ...the latest inside the last 7 days */
+var SAFETY_VISION=["blurry vision","blurred vision","vision is blurry","seeing spots","spots in my vision","vision changes","changes in my vision","seeing floaters","floaters in my vision","trouble seeing","hard to see"];
+var SAFETY_BLEED=["heavy bleeding","bleeding heavily","bleeding a lot","soaking through","soaked a pad","hemorrhage","haemorrhage","lots of blood","gushing"];
+var SAFETY_PAIN=["severe pain","sharp pain","abdominal pain","stomach pain","belly pain","pain is unbearable","unbearable pain","pain in my abdomen"];
+var SAFETY_FEVER=["fever","febrile","burning up","high temperature","temperature of 100","temperature of 101","temperature of 102","temperature of 103","temp of 100","temp of 101","temp of 102","temp of 103","100.4","101 degrees","102 degrees","103 degrees"];
+var SAFETY_MOVE=["baby moving less","baby moved less","baby hasn't moved","baby hasnt moved","baby not moving","less movement","reduced movement","fewer movements","movements slowed","movement slowed","baby is quiet","baby's been quiet","babys been quiet","hasn't kicked","hasnt kicked","no kicks today","not kicking"];
+var SAFETY_CRISIS=["kill myself","end my life","take my own life","want to die","don't want to live","dont want to live","no reason to live","better off dead","suicidal","thoughts of suicide","thinking about suicide","hurt myself on purpose","harming myself","cut myself","cutting myself","self-harm","self harm","end it all"];
+function safetyNoteHit(rec,phrases){
+  var n=(rec&&rec.note?String(rec.note):"").toLowerCase();if(!n)return false;
+  for(var i=0;i<phrases.length;i++)if(n.indexOf(phrases[i])>=0)return true;
+  return false;
+}
+function safetyRecent(n){ /* [{ds, rec}] for the last n days, today first */
+  var out=[],t=today();
+  for(var i=0;i<n;i++){var ds=dstr(addD(t,-i));if(S.days[ds])out.push({ds:ds,rec:S.days[ds]})}
+  return out;
+}
+function safetyAcuteFlags(){ /* pregnancy warning signs logged in the last SAFETY_SCAN_DAYS days */
+  var found={},labels={vision:"changes in your vision",bleeding:"heavy bleeding",pain:"severe pain",fever:"a fever",movement:"your baby moving much less than usual"};
+  safetyRecent(SAFETY_SCAN_DAYS).forEach(function(x){
+    var r=x.rec;
+    if(safetyNoteHit(r,SAFETY_VISION))found.vision=true;
+    if(r.flow==="Heavy"||safetyNoteHit(r,SAFETY_BLEED))found.bleeding=true;
+    if(r.cramps==="Strong"||safetyNoteHit(r,SAFETY_PAIN))found.pain=true;
+    if(safetyNoteHit(r,SAFETY_FEVER))found.fever=true;
+    if(safetyNoteHit(r,SAFETY_MOVE))found.movement=true;
+  });
+  return Object.keys(found).map(function(k){return{key:"preg:"+k,label:labels[k]}});
+}
+function safetyCrisisHit(){ /* clear self-harm language in a recent note, either mode */
+  var hit=false;
+  safetyRecent(SAFETY_SCAN_DAYS).forEach(function(x){if(safetyNoteHit(x.rec,SAFETY_CRISIS))hit=true});
+  return hit;
+}
+function safetyPersist(){ /* lingering strong headaches / poor sleep, either mode; null below threshold */
+  var days=[],hasH=false,hasS=false;
+  Object.keys(S.days).forEach(function(ds){
+    var r=S.days[ds];if(!r)return;
+    var age=diffD(today(),parseD(ds));if(age<0||age>SAFETY_PERSIST_WINDOW)return;
+    var h=r.headache==="Strong",s=r.sleep==="Poor";
+    if(h||s){days.push(ds);if(h)hasH=true;if(s)hasS=true}
+  });
+  if(days.length<SAFETY_PERSIST_MIN)return null;
+  days.sort();
+  var span=diffD(parseD(days[days.length-1]),parseD(days[0]));
+  var recentAge=diffD(today(),parseD(days[days.length-1]));
+  if(span<SAFETY_PERSIST_SPAN||recentAge>SAFETY_PERSIST_RECENT)return null;
+  var what=[];if(hasH)what.push("strong headaches");if(hasS)what.push("poor sleep");
+  return{days:days.length,span:span,what:what.join(" and ")};
+}
+function safetyQuiet(key){
+  var t=S.safety&&S.safety.dismissed?S.safety.dismissed[key]:0;
+  return !!t&&(Date.now()-t<SAFETY_QUIET_MS);
+}
+function dismissSafety(keys){
+  if(!S.safety||!S.safety.dismissed)S.safety={dismissed:{}};
+  var now=Date.now();
+  keys.split(",").forEach(function(k){if(k)S.safety.dismissed[k]=now});
+  save();renderSafety();
+}
+function safetyDismissBtn(keys,label){
+  return "<button class='btn ghost sm' data-safety-dismiss='"+keys+"'>"+(label||"Dismiss")+"</button>";
+}
+function renderSafety(){
+  /* pregnancy: acute warning-sign card (immediate) */
+  var pc=document.getElementById("pregSafetyCard");
+  if(pc){
+    var flags=safetyAcuteFlags().filter(function(f){return !safetyQuiet(f.key)});
+    if(flags.length){
+      var names=flags.map(function(f){return f.label});
+      var list=names.length>1?names.slice(0,-1).join(", ")+" and "+names[names.length-1]:names[0];
+      pc.innerHTML="<h3>Worth checking promptly</h3>"+
+        "<p>You logged "+list+" in the last few days. During pregnancy, signs like these can sometimes need prompt care. This app can't tell what's going on — please consider contacting your clinician or urgent care today and telling them what you logged.</p>"+
+        "<p>If it feels urgent, <a href='tel:911'>call 911</a>.</p>"+
+        "<p class='small'>This note appeared because of what you logged. The check runs on this phone only — nothing you log ever leaves it. It's general information, not medical advice.</p>"+
+        "<div class='btnrow'>"+safetyDismissBtn(flags.map(function(f){return f.key}).join(","),"Dismiss — hide for a week")+"</div>";
+      pc.style.display="block";
+    }else pc.style.display="none";
+  }
+  /* lingering-symptom note: cycle home + calendar share one flag; pregnancy has its own */
+  var per=safetyPersist();
+  [["cycleSafetyNote","persist:cycle"],["calSafetyNote","persist:cycle"],["pregPersistNote","persist:preg"]].forEach(function(pair){
+    var el=document.getElementById(pair[0]);if(!el)return;
+    if(per&&!safetyQuiet(pair[1])){
+      el.innerHTML="<h3>A pattern worth mentioning</h3>"+
+        "<p>You've been logging "+per.what+" over the last two weeks or more ("+per.days+" days in your log). Things that should only last a week but keep going are worth mentioning to a clinician — they can help work out what's behind them.</p>"+
+        "<p class='small'>This note appeared because of your own logs. The check runs on this phone only — nothing you log ever leaves it. It's general information, not medical advice.</p>"+
+        "<div class='btnrow'>"+safetyDismissBtn(pair[1],"Dismiss — hide for a week")+"</div>";
+      el.style.display="block";
+    }else el.style.display="none";
+  });
+  /* crisis card: either mode, immediate */
+  var cc=document.getElementById("crisisCard");
+  if(cc){
+    if(safetyCrisisHit()&&!safetyQuiet("crisis")){
+      cc.innerHTML="<h3>You don't have to carry this alone</h3>"+
+        "<p>A recent note mentions thoughts of harming yourself. If you're struggling, you can call or text <b>988</b> any time — the Suicide and Crisis Lifeline (US). It's free, confidential, and answered by people, day or night. If anyone is in immediate danger, <a href='tel:911'>call 911</a>.</p>"+
+        "<p class='small'>This appeared because of words in your note. The check runs on this phone only — nothing you wrote leaves this phone.</p>"+
+        "<div class='btnrow'><a class='btn sage sm' href='tel:988' style='text-align:center;text-decoration:none'>Call 988</a><a class='btn ghost sm' href='sms:988' style='text-align:center;text-decoration:none'>Text 988</a>"+safetyDismissBtn("crisis")+"</div>";
+      cc.style.display="block";
+    }else cc.style.display="none";
+  }
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-safety-dismiss]"):null;
+  if(b)dismissSafety(b.getAttribute("data-safety-dismiss"));
+});
+
 /* ---------- ovulation-test editor (editing is first-class, same as contractions) ---------- */
 var ovNew={result:null,photo:null}; /* the log-a-test form's working state */
 var ovEdit=null; /* {idx, t, result, photo} while the editor sheet is open */
@@ -1168,7 +1318,7 @@ document.querySelectorAll(".chiprow[data-sym]").forEach(function(row){
 });
 document.getElementById("btnSaveDay").addEventListener("click",function(){
   var tk=dstr(today());S.days[tk]=S.days[tk]||{};
-  S.days[tk].note=document.getElementById("dayNote").value;save();toast("Today's log saved — on this phone only");
+  S.days[tk].note=document.getElementById("dayNote").value;save();renderSafety();toast("Today's log saved — on this phone only");
 });
 
 /* ovulation-test events */
@@ -1329,7 +1479,7 @@ document.getElementById("btnRestore").addEventListener("click",function(){S=samp
 document.getElementById("btnDelete").addEventListener("click",function(){document.getElementById("delModal").classList.add("show")});
 document.getElementById("delNo").addEventListener("click",function(){document.getElementById("delModal").classList.remove("show")});
 document.getElementById("delYes").addEventListener("click",function(){
-  S.periods=[];S.days={};S.ovTests=[];S.preg={lmp:dstr(today()),lmpSet:false,dueOverride:null,kicks:[],contractions:[],appts:[]};
+  S.periods=[];S.days={};S.ovTests=[];S.safety={dismissed:{}};S.preg={lmp:dstr(today()),lmpSet:false,dueOverride:null,kicks:[],contractions:[],appts:[]};
   ctrActive=null;clearInterval(ctrTick);
   save();document.getElementById("delModal").classList.remove("show");
   renderCycle();renderCal();setMode("cycle");toast("Everything deleted from this phone");
