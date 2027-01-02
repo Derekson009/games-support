@@ -18,6 +18,12 @@
   --cal-ovul-bg:#6c3483; --cal-ovul-ink:#ffffff;
   --danger:#b0483e; --rad:18px;
   --shadow:0 3px 0 rgba(51,48,42,.06);
+  /* safe-area insets: env() is the source; the probe script at the end of
+     <body> overrides these vars if env() reads 0 inside the native WebView
+     (Capacitor contentInset "never" can zero them — header slid under the
+     status bar in TestFlight build 1.0 (3) investigation, 2027-01-01). */
+  --sat:env(safe-area-inset-top,0px);
+  --sab:env(safe-area-inset-bottom,0px);
 }
 html[data-theme="dark"]{
   --bg:#1d1c18; --card:#2a2924; --ink:#ece7db; --mut:#a89f8d; --line:#3d3b33;
@@ -35,7 +41,7 @@ html[data-theme="dark"]{
 html,body{margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
 html,body,button,.btn,.chip,.cal-day,input,select,textarea{touch-action:manipulation}
-#app{max-width:430px;margin:0 auto;padding:16px 14px 108px;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+#app{max-width:430px;margin:0 auto;padding:16px 14px 108px;padding-top:calc(16px + var(--sat,env(safe-area-inset-top,0px)))}
 h1{font-size:26px;margin:0;letter-spacing:-.3px}
 h2{font-size:19px;margin:20px 0 8px}
 h3{font-size:16px;margin:0 0 4px}
@@ -144,7 +150,7 @@ html[data-theme="dark"] .editlab{color:var(--sage)}
 .apptrow{cursor:pointer}
 .apptdel{color:var(--danger);font-weight:800;font-size:12.5px;white-space:nowrap;cursor:pointer}
 /* tab bar */
-#tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;max-width:430px;margin:0 auto;z-index:20}
+#tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 10px calc(8px + var(--sab,env(safe-area-inset-bottom,0px)));display:flex;max-width:430px;margin:0 auto;z-index:20}
 #tabs button{flex:1;border:none;background:transparent;font-family:inherit;font-size:12px;font-weight:700;color:var(--mut);cursor:pointer;padding:6px 0 2px}
 #tabs button .ic{display:block;font-size:22px;line-height:1.1}
 #tabs button.on{color:var(--sage-d)}
@@ -153,9 +159,22 @@ html[data-theme="dark"] #tabs button.on{color:var(--sage)}
 .screen.on{display:block}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:40;max-width:88vw;text-align:center}
 #toast.show{opacity:.96}
+/* Ironwood Intelligence launch splash (Derek, 2027-01-01): 1.5s on launch,
+   no tap, straight to Today. Purely visual — pointer-events:none so it can
+   never block the app, and a CSS animation hides it at 2.5s even if the
+   dismiss script fails outright. The dismiss script (end of <body>) fades
+   it at 1.5s and removes it from the DOM. */
+#splash{position:fixed;inset:0;z-index:300;background:linear-gradient(160deg,#26251f,#1d1c18 60%);display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:1;transition:opacity .35s ease;animation:splashAway .4s ease 2.5s forwards}
+#splash.gone{opacity:0}
+@keyframes splashAway{to{opacity:0;visibility:hidden}}
+#splash .splash-inner{text-align:center;padding:0 24px;animation:splashIn .6s ease both}
+@keyframes splashIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#splash .splash-name{font-size:27px;font-weight:800;letter-spacing:-.3px;color:#ece7db;line-height:1.2}
+#splash .splash-name span{color:#8fb596}
+#splash .splash-rule{width:44px;height:3px;border-radius:2px;background:var(--sage,#6d8f71);margin:14px auto 0}
 .modal{position:fixed;inset:0;background:rgba(20,18,14,.5);display:none;align-items:flex-end;justify-content:center;z-index:50}
 .modal.show{display:flex}
-.modal .sheet{background:var(--card);border-radius:22px 22px 0 0;padding:22px 18px calc(20px + env(safe-area-inset-bottom));max-width:430px;width:100%;max-height:94vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.modal .sheet{background:var(--card);border-radius:22px 22px 0 0;padding:22px 18px calc(20px + var(--sab,env(safe-area-inset-bottom,0px)));max-width:430px;width:100%;max-height:94vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .foot{font-size:12px;color:var(--mut);text-align:center;margin:18px 6px 4px;line-height:1.5}
 .price{display:flex;gap:10px;margin:10px 0}
 .price .opt{flex:1;border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center}
@@ -191,6 +210,7 @@ ul.tight li{margin:4px 0}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="splash-inner"><div class="splash-name">Ironwood <span>Intelligence</span></div><div class="splash-rule"></div></div></div>
 <div id="app">
   <div class="top">
     <div>
@@ -218,8 +238,15 @@ ul.tight li{margin:4px 0}
     <!-- safety signposting: crisis card (either mode; rendered by renderSafety) -->
     <div class="card safecard crisis" id="crisisCard" style="display:none"></div>
 
+    <!-- export-backup nudge: one-time, once she has real history (rendered by renderSafety) -->
+    <div class="card safecard" id="backupNudge" style="display:none"></div>
+
     <!-- CYCLE HOME -->
     <div id="cycleHome">
+      <!-- after a pregnancy loss: one gentle line, dismissible for good (rendered by renderCycle) -->
+      <div class="card safecard" id="lossNote" style="display:none"></div>
+      <!-- special circumstance: status line while active, gentle prompt when a period is notably absent (rendered by renderCirc) -->
+      <div class="card" id="circCard" style="display:none"></div>
       <!-- safety signposting: lingering-symptom note (rendered by renderSafety) -->
       <div class="card safecard" id="cycleSafetyNote" style="display:none"></div>
       <div class="card hero">
@@ -227,7 +254,11 @@ ul.tight li{margin:4px 0}
         <h2>Next period window</h2>
         <div class="win" id="nextWindow">—</div>
         <p class="small" id="confidenceLine">Based on 5 logged cycles, usually 27–30 days.</p>
+        <p class="small" id="windowNote" style="display:none"></p>
       </div>
+
+      <!-- when a pregnancy test becomes meaningful (rendered by renderTestGuide) -->
+      <div class="card" id="testGuideCard" style="display:none"></div>
 
       <div class="card">
         <h3>Coming up</h3>
@@ -414,6 +445,18 @@ ul.tight li{margin:4px 0}
         <h3>Back to cycle mode</h3>
         <p class="small">Switching back keeps everything: this pregnancy record stays saved, and your cycle history is right where you left it. No questions asked.</p>
         <button class="btn ghost" id="btnBackToCycle">Switch to cycle mode</button>
+        <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+          <p class="small" style="font-size:14.5px"><b>If this pregnancy has ended in a loss</b>, you can record that here, in plain words — it is logged as a loss, never as a period, and never as a mistake to fix. There's no form to fill in and nothing to explain.</p>
+          <p class="small" id="lossDone" style="display:none;font-size:14.5px"></p>
+          <button class="btn ghost" id="btnLoss">This pregnancy ended in a loss</button>
+          <div id="lossForm" style="display:none;margin-top:10px">
+            <p class="small" style="font-size:14.5px">We're sorry. Whenever you're ready — today, or come back to this later. If you'd like, note the date it happened; the record stays in your history and your export either way, and only you can ever delete it.</p>
+            <div class="fldlab">Date (optional)</div>
+            <input type="date" id="lossDate">
+            <button class="btn sage" id="btnLossSave" style="margin-top:10px">Save, and return to cycle mode</button>
+            <button class="btn ghost" id="btnLossCancel" style="margin-top:8px">Not now</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -474,6 +517,13 @@ ul.tight li{margin:4px 0}
       </div>
       <button class="btn danger" id="btnDelete" style="margin-top:10px">Delete everything</button>
       <p class="small">Export gives you a readable file that is yours — send it to yourself or a clinician. Delete removes everything on this phone, for good.</p>
+    </div>
+
+    <div class="card">
+      <h3>Special circumstances</h3>
+      <p class="small">Sometimes life changes what a cycle does — training hard, breastfeeding, birth control, a stressful stretch. If you tell the app, it pauses predictions while it's on, never calls a period “late,” and keeps those days out of your cycle averages, during and after. You declare it; the app never guesses.</p>
+      <div id="circList"></div>
+      <button class="btn ghost sm" id="circAdd" style="margin-top:10px">＋ Add a circumstance</button>
     </div>
 
     <div class="card">
@@ -601,6 +651,38 @@ ul.tight li{margin:4px 0}
   </div>
 </div>
 
+<div class="modal" id="circModal">
+  <div class="sheet">
+    <h3 id="circSheetTitle">Special circumstance</h3>
+    <p class="small" style="font-size:14.5px">You declare it — the app never guesses. While it's on, predictions pause, nothing is ever called “late,” and these days stay out of your cycle averages.</p>
+    <div class="fldlab">What's going on?</div>
+    <div class="chiprow" id="circChips">
+      <button class="chip" data-t="training">Training hard / athlete</button>
+      <button class="chip" data-t="breastfeeding">Breastfeeding</button>
+      <button class="chip" data-t="postpartum">Postpartum</button>
+      <button class="chip" data-t="birthcontrol">On birth control</button>
+      <button class="chip" data-t="perimenopause">Perimenopause</button>
+      <button class="chip" data-t="illness">Illness or stress</button>
+      <button class="chip" data-t="other">Something else</button>
+    </div>
+    <div id="circCustomWrap" style="display:none">
+      <div class="fldlab">In your own words</div>
+      <input type="text" id="circCustom" placeholder="e.g. Night shifts since March">
+    </div>
+    <div class="fldlab">Started</div>
+    <input type="date" id="circStart">
+    <div class="switchrow"><div><b>Still going</b><div class="small">No end date yet — end it whenever it's over</div></div><label class="sw"><input type="checkbox" id="circOpen" checked><i></i></label></div>
+    <div id="circEndWrap" style="display:none">
+      <div class="fldlab">Ended</div>
+      <input type="date" id="circEnd">
+    </div>
+    <p class="flagnote" id="circFlag"></p>
+    <button class="btn sage" id="circSave" style="margin-top:12px">Save</button>
+    <button class="btn danger" id="circDel" style="margin-top:10px;display:none">Delete this circumstance</button>
+    <button class="btn ghost" id="circCancel" style="margin-top:10px">Cancel</button>
+  </div>
+</div>
+
 <div class="modal" id="delModal">
   <div class="sheet">
     <h3>Delete everything?</h3>
@@ -683,6 +765,12 @@ ul.tight li{margin:4px 0}
         <textarea id="dayNoteEdit" placeholder="Anything the taps don't cover…" style="margin-top:6px"></textarea>
       </div>
       <p class="small">Clear every tap and the note, then save, to remove this day's log entirely.</p>
+    </div>
+    <div id="dayEcSec">
+      <div class="fldlab">Emergency contraception</div>
+      <p class="small" style="font-size:14.5px">Took emergency contraception (like the morning-after pill) on this day? Mark it, and the next predicted window allows for the shift it can cause — wider, and later if it was taken before ovulation would usually fall. No judgement, and it stays on this phone like everything else.</p>
+      <button class="btn ghost sm" id="dayEcBtn">Mark emergency contraception</button>
+      <p class="small" id="dayEcState" style="display:none"></p>
     </div>
     <div id="dayTestSec">
       <div class="fldlab">Ovulation test</div>
@@ -795,6 +883,10 @@ function sampleState(){
       {date:dstr(addD(t,6)),time:"09:30",note:"Midwife check-up"},
       {date:dstr(addD(t,27)),time:"13:00",note:"Anatomy scan"}]},
     rem:{period:false,fertile:false,appt:false,weekly:false},
+    pregLosses:[],    /* {on:"YYYY-MM-DD", at:ms epoch} — a loss logged AS a loss (§2); kept in her record + export until she deletes everything */
+    endedPreg:null,   /* {on, noteDismissed} — set when a loss is logged; drives the post-loss window widening + gentle line (§2/§3) */
+    backup:{dismissed:false}, /* export-backup nudge (§4): shown once at ~30 logged days, never again once dismissed */
+    circumstances:[], /* special circumstances (§2): {type,label,start,end} — DECLARED by her, never guessed; end null = still going */
     safety:{dismissed:{}}, /* signposting (§6): flag key -> ms epoch dismissed; a dismissed flag stays quiet for 7 days */
     wording:"plain", dark:false, welcomed:false
   };
@@ -806,10 +898,56 @@ load();
 if(S.preg&&!S.preg.contractions)S.preg.contractions=[]; /* older saved state predates the contraction counter */
 if(!S.ovTests)S.ovTests=[]; /* older saved state predates ovulation-test logging */
 if(!S.safety||!S.safety.dismissed)S.safety={dismissed:{}}; /* older saved state predates safety signposting */
+if(!S.pregLosses)S.pregLosses=[]; /* older saved state predates the pregnancy-loss flow */
+if(S.endedPreg===undefined)S.endedPreg=null;
+if(!S.backup||typeof S.backup!=="object")S.backup={dismissed:false}; /* older saved state predates the backup nudge */
+if(!S.circumstances)S.circumstances=[]; /* older saved state predates special circumstances */
 if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches&&!Store.get(KEY+"-themed")){/* leave default light; user toggle rules */}
 
+/* ---------- special circumstances (§2: declared by her, never guessed) ----
+   A stretch of life she tells the app about — training, breastfeeding,
+   postpartum, birth control, perimenopause, illness/stress, or her own
+   words. While one covers today: predictions PAUSE and every trace of
+   "late" framing goes away. Any cycle whose span touches a circumstance
+   stretch stays out of the median, during and after — and because the
+   daySave gap toast reads cycleLengths(), a declared circumstance is also
+   the answer to the 90+ day gap question: no prompt about a gap she has
+   already explained. The app never infers a circumstance from her data. */
+var CIRC_PRESETS=[["training","Training hard / athlete"],["breastfeeding","Breastfeeding"],["postpartum","Postpartum"],["birthcontrol","On birth control"],["perimenopause","Perimenopause"],["illness","Illness or stress"],["other","Something else"]];
+function circLabel(c){
+  if(!c)return "";
+  if(c.type==="other")return (c.label&&String(c.label).trim())||"Something else";
+  for(var i=0;i<CIRC_PRESETS.length;i++)if(CIRC_PRESETS[i][0]===c.type)return CIRC_PRESETS[i][1];
+  return c.label||"Something else";
+}
+function activeCirc(){ /* the declared circumstance covering TODAY, if any.
+  An end date is the day it stops applying: a circumstance that ends today
+  (including via the End button) no longer pauses anything today. */
+  var t=dstr(today());
+  var list=S.circumstances||[];
+  for(var i=0;i<list.length;i++){var c=list[i];if(c.start<=t&&(!c.end||c.end>t))return c}
+  return null;
+}
+function circTouches(a,b){ /* does the cycle span (a,b] touch any declared stretch? */
+  var todayS=dstr(today());
+  return (S.circumstances||[]).some(function(c){
+    var ce=c.end||todayS; /* open-ended counts through today */
+    return b>c.start&&a<ce;
+  });
+}
+
 /* ---------- prediction engine (§3: median, windows, stated confidence) ---------- */
-function cycleLengths(){var L=[];for(var i=1;i<S.periods.length;i++)L.push(diffD(parseD(S.periods[i].start),parseD(S.periods[i-1].start)));return L}
+function cycleLengths(){ /* a "cycle" that spans a recorded pregnancy loss, or
+  touches a declared special circumstance, is not ordinary cycle data (§3)
+  — it never enters the median */
+  var L=[];
+  for(var i=1;i<S.periods.length;i++){
+    var a=S.periods[i-1].start,b=S.periods[i].start;
+    var spansLoss=(S.pregLosses||[]).some(function(x){return x.on>a&&x.on<=b});
+    if(!spansLoss&&!circTouches(a,b))L.push(diffD(parseD(b),parseD(a)));
+  }
+  return L;
+}
 function predict(){
   var L=cycleLengths(),last=S.periods[S.periods.length-1];
   if(!last)return null;
@@ -837,11 +975,35 @@ function predict(){
     if(hd<fS)fS=hd;
     ovBasis={type:"high",date:dstr(hd)};
   }
+  /* After a pregnancy loss (§2): for the first 90 days back, the period
+     window widens by 2 days on each side — cycles can take a while to find
+     their rhythm again, and the window says so instead of pretending
+     precision. (The giant gap itself never enters the median — see
+     cycleLengths.) */
+  var postLoss=false;
+  if(S.endedPreg&&S.endedPreg.on){
+    var sinceLoss=diffD(today(),parseD(S.endedPreg.on));
+    if(sinceLoss>=0&&sinceLoss<=90)postLoss=true;
+  }
+  if(postLoss){winS=addD(winS,-2);winE=addD(winE,2)}
+  /* Emergency contraception logged this cycle (§2): EC works by delaying
+     ovulation, so the next period can land later. Exact rule: let D = the
+     cycle day the EC was taken (1 = first day of the last period). If
+     D ≤ 14 (taken before ovulation would usually fall), the whole window
+     shifts later by min(7, 15 − D) days AND widens by 3 days at the late
+     end. If D > 14, no shift — only the 3-day widening at the late end.
+     Only an EC day inside the current cycle counts; last one wins. */
+  var ecShift=null,ecDay=ecInCycle();
+  if(ecDay){
+    var dOv=diffD(parseD(ecDay),parseD(last.start))+1;
+    if(dOv<=14){var sh=Math.min(7,15-dOv);winS=addD(winS,sh);winE=addD(winE,sh+3);ecShift={day:ecDay,shift:sh}}
+    else{winE=addD(winE,3);ecShift={day:ecDay,shift:0}}
+  }
   var dayNum=diffD(today(),parseD(last.start))+1;
   var conf;
   if(L.length<3)conf="Based on "+L.length+" logged cycle"+(L.length===1?"":"s")+" — still learning. Windows will sharpen as you log.";
   else conf="Based on "+L.length+" logged cycles, usually "+Math.min.apply(null,L)+"–"+Math.max.apply(null,L)+" days.";
-  return{med:med,winS:winS,winE:winE,ovS:ovS,ovE:ovE,fS:fS,fE:fE,dayNum:dayNum,conf:conf,ovBasis:ovBasis}
+  return{med:med,winS:winS,winE:winE,ovS:ovS,ovE:ovE,fS:fS,fE:fE,dayNum:dayNum,conf:conf,ovBasis:ovBasis,postLoss:postLoss,ecShift:ecShift,circ:activeCirc()}
 }
 function inR(d,a,b){return d>=a&&d<=b}
 
@@ -852,6 +1014,22 @@ function ovCycleTests(){ /* this cycle's logged tests, oldest first, carrying ab
   (S.ovTests||[]).forEach(function(t,i){if(t&&dstr(new Date(t.t))>=last.start)out.push({i:i,t:t.t,result:t.result,photo:t.photo||null})});
   out.sort(function(a,b){return a.t-b.t});
   return out;
+}
+function ecInCycle(){ /* the emergency-contraception day logged in the CURRENT
+  cycle (a day record with ec:true, on/after the last period start) — the most
+  recent one if she logged more than one; null when none */
+  var last=S.periods[S.periods.length-1];if(!last)return null;
+  var found=null;
+  Object.keys(S.days||{}).forEach(function(ds){var r=S.days[ds];if(r&&r.ec&&ds>=last.start&&(!found||ds>found))found=ds});
+  return found;
+}
+function testMeaningful(){ /* when a pregnancy test usually becomes meaningful,
+  from HER data (§2): a logged Peak -> 14 days after the peak day (about when a
+  period would be due after that ovulation); otherwise the first day of the
+  predicted period window */
+  var p=predict();if(!p)return null;
+  if(p.ovBasis&&p.ovBasis.type==="peak")return{date:addD(parseD(p.ovBasis.date),14),from:"peak"};
+  return{date:p.winS,from:"window"};
 }
 function dtValMin(ms){var d=new Date(ms);function p(n){return String(n).padStart(2,"0")}
   return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())}
@@ -896,10 +1074,33 @@ function toast(m){var t=document.getElementById("toast");t.textContent=m;t.class
 /* ---------- render: cycle home ---------- */
 function renderCycle(){
   renderOvTests(); /* renders even when predictions can't (e.g. right after Delete everything) */
-  var p=predict();if(!p)return;
+  var p=predict();if(!p){renderTestGuide(null);renderLossNote(null);renderCirc(null);return}
+  renderCirc(p);
+  if(p.circ){
+    /* special circumstance active (§2): predictions PAUSE. No window in the
+       past ticking "late", no climbing cycle-day count — just the date, the
+       plain reason, and logging exactly as usual. */
+    document.getElementById("cycleDayLine").textContent=today().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+    document.getElementById("nextWindow").textContent="Paused";
+    document.getElementById("confidenceLine").textContent="Predictions are paused while this is on — your cycle may not follow its usual pattern right now.";
+    var wnp=document.getElementById("windowNote");if(wnp){wnp.textContent="";wnp.style.display="none"}
+    document.getElementById("fertileLine").textContent="Paused";
+    document.getElementById("ovulLine").textContent="Paused";
+    renderLossNote(p);
+    renderTestGuide(p);
+  }else{
   document.getElementById("cycleDayLine").textContent="Cycle day "+p.dayNum+" · "+today().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
   document.getElementById("nextWindow").textContent=fmtD(dstr(p.winS))+" – "+fmtD(dstr(p.winE));
   document.getElementById("confidenceLine").textContent=p.conf;
+  /* a plain note under the window when EC or a recent loss changed its shape */
+  var wn=document.getElementById("windowNote"),wnTxt="";
+  if(p.ecShift)wnTxt=p.ecShift.shift>0?
+    ("Emergency contraception on "+fmtD(p.ecShift.day)+" can delay ovulation — this window is shifted later and wider on purpose."):
+    ("Emergency contraception on "+fmtD(p.ecShift.day)+" can shift this cycle — this window is wider on purpose.");
+  else if(p.postLoss)wnTxt="These first windows after your loss are wider on purpose — cycles can take a while to find their rhythm again.";
+  if(wn){wn.textContent=wnTxt;wn.style.display=wnTxt?"block":"none"}
+  renderLossNote(p);
+  renderTestGuide(p);
   if(p.ovBasis&&p.ovBasis.type==="peak"){
     document.getElementById("fertileLine").textContent=fmtD(dstr(p.fS))+" – "+fmtD(dstr(p.fE))+" (estimate, adjusted to your test)";
     document.getElementById("ovulLine").textContent=fmtD(dstr(p.ovS))+" – "+fmtD(dstr(p.ovE))+" — based on your test on "+fmtD(p.ovBasis.date)+", still an estimate";
@@ -910,6 +1111,7 @@ function renderCycle(){
     document.getElementById("fertileLine").textContent=fmtD(dstr(p.fS))+" – "+fmtD(dstr(p.fE))+" (estimate)";
     document.getElementById("ovulLine").textContent=fmtD(dstr(p.ovS))+" – "+fmtD(dstr(p.ovE))+" (estimate)";
   }
+  } /* end of the not-paused branch */
   var tk=dstr(today()),rec=S.days[tk],last=S.periods[S.periods.length-1];
   var onPeriod=last&&tk>=last.start&&(!last.end||tk<=last.end);
   document.getElementById("todayLogState").textContent=onPeriod?("Period logged: "+fmtD(last.start)+(last.end?" – "+fmtD(last.end):" – still going")+"."):("Last period: "+fmtD(last.start)+(last.end?" – "+fmtD(last.end):"")+". No period logged today.");
@@ -919,6 +1121,114 @@ function renderCycle(){
   });
   document.getElementById("dayNote").value=rec&&rec.note?rec.note:"";
   renderSafety();
+}
+
+/* ---------- after a loss: one gentle line on the cycle home (§2) ----------
+   Shows while the post-loss widening is active (90 days), until she dismisses
+   it for good. The pregnancy record is kept — this says so, plainly. */
+function renderLossNote(p){
+  var el=document.getElementById("lossNote");if(!el)return;
+  if(p&&p.postLoss&&S.endedPreg&&!S.endedPreg.noteDismissed){
+    el.innerHTML="<h3>We're sorry for your loss</h3>"+
+      "<p>Your pregnancy record is saved in your history and your export — nothing was erased, and only you can ever delete it. When you're ready, tracking continues here: the first windows are wider on purpose while your cycle finds its rhythm again. And if anything about how you're feeling — in body or in mind — worries you, your clinician is a good first call.</p>"+
+      "<div class='btnrow'><button class='btn ghost sm' id='lossNoteDismiss'>Thank you — you can hide this</button></div>";
+    el.style.display="block";
+    document.getElementById("lossNoteDismiss").addEventListener("click",function(){
+      if(S.endedPreg)S.endedPreg.noteDismissed=true;save();renderCycle();
+    });
+  }else el.style.display="none";
+}
+
+/* ---------- when a pregnancy test becomes meaningful (§2) ----------
+   Ovia's most-loved trying-to-conceive feature, in our honest voice: a date
+   computed from HER data (testMeaningful), shown only when it's relevant —
+   a Peak has been logged this cycle, or the predicted window is within a
+   week of opening / up to two weeks past. Never a verdict, always "usually". */
+function renderTestGuide(p){
+  var el=document.getElementById("testGuideCard");if(!el)return;
+  var show=false,html="";
+  if(p&&p.circ){el.innerHTML="";el.style.display="none";return} /* paused under a special circumstance — a test-timing card would be noise */
+  if(p&&S.mode==="cycle"){
+    var tm=testMeaningful();
+    if(tm){
+      var days=diffD(tm.date,today());
+      var peakLogged=!!(p.ovBasis&&p.ovBasis.type==="peak");
+      var winNear=days<=7&&days>=-14;
+      if(peakLogged||winNear){
+        show=true;
+        var when=days>0?("usually meaningful from <b>"+fmtDL(dstr(tm.date))+"</b> — in "+days+" day"+(days===1?"":"s")):
+                 days===0?("usually meaningful from <b>today, "+fmtDL(dstr(tm.date))+"</b>"):
+                          ("usually meaningful since <b>"+fmtDL(dstr(tm.date))+"</b>");
+        html="<h3>When would a pregnancy test mean something?</h3>"+
+          "<p>A pregnancy test is "+when+(tm.from==="peak"?", about two weeks after your Peak test":", the first day of your predicted period window")+". Testing earlier can miss a pregnancy that's really there — the hormone a test looks for needs time to build up. If a test is negative and your period still hasn't come, waiting a few days and testing again gives a clearer answer.</p>"+
+          "<p class='small'>General information, worked out from your own logged dates. Like everything here it's an estimate, not a medical answer.</p>";
+      }
+    }
+  }
+  el.innerHTML=html;el.style.display=show?"block":"none";
+}
+
+/* ---------- special circumstances: status card, settings list, editor (§2) ---------- */
+function escT(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function renderCirc(p){
+  renderCircList();
+  var card=document.getElementById("circCard");if(!card)return;
+  if(p===undefined)p=predict();
+  var c=p?p.circ:null;
+  if(c){
+    var idx=(S.circumstances||[]).indexOf(c);
+    card.innerHTML="<h3>Special circumstance</h3>"+
+      "<p><b>"+escT(circLabel(c))+"</b> — since "+fmtD(c.start)+". Predictions are paused while this is on, and these days won't count in your cycle averages.</p>"+
+      "<div class='btnrow'><button class='btn sage sm' id='circEndBtn'>End this circumstance</button><button class='btn ghost sm' id='circEditBtn'>Edit</button></div>";
+    card.style.display="block";
+    document.getElementById("circEndBtn").addEventListener("click",function(){endCirc(idx)});
+    document.getElementById("circEditBtn").addEventListener("click",function(){openCircEdit(idx)});
+  }else if(p&&diffD(today(),p.winE)>=7){
+    /* a period is notably absent and nothing declared explains it: offer the
+       declaration, gently. The word "late" appears nowhere in this app. */
+    card.innerHTML="<h3>No period logged in a while?</h3>"+
+      "<p>That's often just life, and it's never a problem here. If something is going on that can change a cycle — training, breastfeeding, birth control, illness or stress — you can tell the app. Predictions will pause, and these days won't count in your averages.</p>"+
+      "<div class='btnrow'><button class='btn ghost sm' id='circStartBtn'>Tell the app</button></div>";
+    card.style.display="block";
+    document.getElementById("circStartBtn").addEventListener("click",function(){openCircEdit(null)});
+  }else card.style.display="none";
+}
+function renderCircList(){
+  var el=document.getElementById("circList");if(!el)return;
+  var list=S.circumstances||[];
+  if(!list.length){el.innerHTML="<p class='small'>None declared right now.</p>";return}
+  el.innerHTML=list.map(function(c,i){
+    var when=fmtD(c.start)+" – "+(c.end?fmtD(c.end):"still going");
+    var endBtn=c.end?"":"<span class='apptdel' data-cend='"+i+"' role='button' aria-label='End this circumstance'>End</span>";
+    return "<div class='appt circrow' data-i='"+i+"' role='button' aria-label='Edit this circumstance'><div><b>"+escT(circLabel(c))+"</b><div class='small'>"+when+"</div></div><span style='display:flex;align-items:center;gap:10px'><span class='editlab'>Edit</span>"+endBtn+"</span></div>";
+  }).join("");
+}
+function endCirc(idx){
+  var c=(S.circumstances||[])[idx];if(!c||c.end)return;
+  c.end=dstr(today());save();renderCycle();renderCal();
+  toast("Circumstance ended — predictions are back on. The days inside it stay out of your averages.");
+}
+var circEdit=null; /* {idx:null=adding|number, type} while the editor sheet is open */
+function openCircEdit(idx){
+  if(!S.circumstances)S.circumstances=[];
+  var c=(idx!==null&&idx!==undefined)?S.circumstances[idx]:null;
+  circEdit={idx:c?idx:null,type:c?c.type:null};
+  document.getElementById("circSheetTitle").textContent=c?"Edit circumstance":"Special circumstance";
+  document.getElementById("circCustom").value=(c&&c.type==="other")?(c.label||""):"";
+  document.getElementById("circStart").value=c?c.start:dstr(today());
+  document.getElementById("circOpen").checked=c?!c.end:true;
+  document.getElementById("circEnd").value=(c&&c.end)?c.end:dstr(today());
+  document.getElementById("circDel").style.display=c?"block":"none";
+  document.getElementById("circFlag").textContent="";
+  syncCircSheet();
+  document.getElementById("circModal").classList.add("show");
+}
+function closeCircEdit(){circEdit=null;document.getElementById("circModal").classList.remove("show")}
+function syncCircSheet(){
+  if(!circEdit)return;
+  document.querySelectorAll("#circChips .chip").forEach(function(ch){ch.classList.toggle("on",ch.getAttribute("data-t")===circEdit.type)});
+  document.getElementById("circCustomWrap").style.display=circEdit.type==="other"?"block":"none";
+  document.getElementById("circEndWrap").style.display=document.getElementById("circOpen").checked?"none":"block";
 }
 
 /* ---------- render: calendar ---------- */
@@ -938,7 +1248,7 @@ function renderCal(){
     if(testDays[ds]){e.classList.add("test");e.title="Ovulation test logged ("+testDays[ds]+")"}
     var isP=S.periods.some(function(pr){return ds>=pr.start&&(!pr.end||ds<=pr.end)});
     if(isP)e.classList.add("period");
-    else if(p){
+    else if(p&&!p.circ){ /* no prediction shading at all while a circumstance pauses predictions */
       if(inR(date,p.winS,p.winE))e.classList.add("pred");
       else if(inR(date,p.ovS,p.ovE))e.classList.add("ovul");
       else if(inR(date,p.fS,p.fE))e.classList.add("fertile");
@@ -1000,6 +1310,15 @@ function renderPreg(){
   document.getElementById("pregLmpSrc").textContent=c.lmpFromLog?"— from your period log. Log or edit a period and this follows.":"— set by you below.";
   document.getElementById("btnDueClear").style.display=c.fromOverride?"block":"none";
   document.getElementById("btnLmpClear").style.display=c.lmpFromLog?"none":"block";
+  /* a recorded loss stays part of her record — say so where she can see it */
+  var ld=document.getElementById("lossDone");
+  if(ld){
+    if(S.pregLosses&&S.pregLosses.length){
+      var lastLoss=S.pregLosses[S.pregLosses.length-1];
+      ld.textContent="A loss on "+fmtDL(lastLoss.on)+" is part of your record. It stays in your history and your export, and only Delete everything can remove it.";
+      ld.style.display="block";
+    }else ld.style.display="none";
+  }
   renderWbw();
   renderKicks();renderCtr();renderAppts();
   renderSafety();
@@ -1192,6 +1511,10 @@ function safetyQuiet(key){
   return !!t&&(Date.now()-t<SAFETY_QUIET_MS);
 }
 function dismissSafety(keys){
+  if(keys==="backup"){ /* the export-backup nudge dismisses for GOOD, into its own state (§4) */
+    if(!S.backup||typeof S.backup!=="object")S.backup={dismissed:false};
+    S.backup.dismissed=true;save();renderSafety();return;
+  }
   if(!S.safety||!S.safety.dismissed)S.safety={dismissed:{}};
   var now=Date.now();
   keys.split(",").forEach(function(k){if(k)S.safety.dismissed[k]=now});
@@ -1228,6 +1551,25 @@ function renderSafety(){
       el.style.display="block";
     }else el.style.display="none";
   });
+  /* export-backup nudge (§4): on-device-only has one honest cost — a lost
+     phone is a lost history. Once she has ~30 days of history logged, show
+     ONE gentle card pointing at Settings → Export; a dismissal is forever
+     (S.backup.dismissed), not the 7-day safety quiet. */
+  var bn=document.getElementById("backupNudge");
+  if(bn){
+    var seen={},k2;
+    (S.periods||[]).forEach(function(pr){if(!pr.start)return;var e=pr.end||pr.start;for(var d=parseD(pr.start);dstr(d)<=e;d=addD(d,1))seen[dstr(d)]=1});
+    Object.keys(S.days||{}).forEach(function(k){seen[k]=1});
+    var logDays=Object.keys(seen).length;
+    if(logDays>=30&&!(S.backup&&S.backup.dismissed)){
+      bn.innerHTML="<h3>A backup of your history, in your hands</h3>"+
+        "<p>Everything you log lives only on this phone — that's the privacy promise, and it stays. The flip side is honest too: if this phone is lost or broken, your history goes with it. <b>Settings → Export my data</b> saves a copy as a file you can keep somewhere safe — your files, an email to yourself, wherever you trust.</p>"+
+        "<p class='small'>This note appears once, because you now have "+logDays+" days of history worth keeping. Dismiss it and it won't come back.</p>"+
+        "<div class='btnrow'><button class='btn sage sm' id='backupGo'>Take me to Export</button>"+safetyDismissBtn("backup","Not now — don't show again")+"</div>";
+      bn.style.display="block";
+      document.getElementById("backupGo").addEventListener("click",function(){showScr("scr-set")});
+    }else bn.style.display="none";
+  }
   /* crisis card: either mode, immediate */
   var cc=document.getElementById("crisisCard");
   if(cc){
@@ -1270,6 +1612,22 @@ function syncOvSheet(){
   document.getElementById("ovPhotoDel").style.display=ovEdit.photo?"block":"none";
 }
 
+/* ---------- pregnancy loss (§2: a loss is logged AS a loss) ----------
+   Never a period, never an error to fix. Logging one ends pregnancy
+   tracking gently, keeps the whole pregnancy record (history + export),
+   and returns her to cycle mode, where predict() widens the early windows
+   (postLoss) and cycleLengths keeps the pregnancy gap out of the median. */
+function logLoss(){
+  var v=document.getElementById("lossDate").value||dstr(today());
+  if(!S.pregLosses)S.pregLosses=[];
+  S.pregLosses.push({on:v,at:Date.now()});
+  S.endedPreg={on:v,noteDismissed:false};
+  save();
+  document.getElementById("lossForm").style.display="none";
+  setMode("cycle");
+  toast("Saved, gently. Your pregnancy record is kept — take all the time you need");
+}
+
 /* ---------- mode + screens ---------- */
 function setMode(m){
   S.mode=m;save();
@@ -1283,6 +1641,7 @@ function showScr(id){
   document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});
   document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-scr")===id)});
   if(id==="scr-cal")renderCal();
+  if(id==="scr-set")renderCircList();
   window.scrollTo(0,0);
 }
 
@@ -1291,6 +1650,41 @@ document.querySelectorAll("#tabs button").forEach(function(b){b.addEventListener
 document.getElementById("modeCycle").addEventListener("click",function(){setMode("cycle")});
 document.getElementById("modePreg").addEventListener("click",function(){setMode("pregnancy");toast("Pregnancy mode — your cycle history is untouched")});
 document.getElementById("btnBackToCycle").addEventListener("click",function(){setMode("cycle");toast("Back to cycle mode — history intact")});
+/* special circumstance events */
+document.getElementById("circAdd").addEventListener("click",function(){openCircEdit(null)});
+document.getElementById("circList").addEventListener("click",function(e){
+  var end=e.target.closest?e.target.closest("[data-cend]"):null;
+  if(end){endCirc(+end.getAttribute("data-cend"));return}
+  var r=e.target.closest?e.target.closest(".circrow"):null;if(!r)return;
+  openCircEdit(+r.getAttribute("data-i"));
+});
+document.getElementById("circChips").addEventListener("click",function(e){
+  var ch=e.target.closest?e.target.closest(".chip"):null;if(!ch||!circEdit)return;
+  circEdit.type=circEdit.type===ch.getAttribute("data-t")?null:ch.getAttribute("data-t");syncCircSheet();
+});
+document.getElementById("circOpen").addEventListener("change",function(){syncCircSheet()});
+document.getElementById("circSave").addEventListener("click",function(){
+  if(!circEdit)return;
+  var flag=document.getElementById("circFlag");
+  if(!circEdit.type){flag.textContent="Pick the closest one — or “Something else.”";return}
+  var start=document.getElementById("circStart").value;
+  if(!start){flag.textContent="A circumstance needs a start date.";return}
+  var open=document.getElementById("circOpen").checked;
+  var end=open?null:(document.getElementById("circEnd").value||start);
+  if(end&&end<start){flag.textContent="The end is before the start — fix the dates and save again.";return}
+  var label=circEdit.type==="other"?(document.getElementById("circCustom").value.trim()||"Something else"):null;
+  var rec={type:circEdit.type,label:label,start:start,end:end};
+  if(circEdit.idx===null)S.circumstances.push(rec);else S.circumstances[circEdit.idx]=rec;
+  S.circumstances.sort(function(a,b){return a.start<b.start?-1:(a.start>b.start?1:0)});
+  closeCircEdit();save();renderCycle();renderCal();
+  toast("Saved — on this phone only");
+});
+document.getElementById("circDel").addEventListener("click",function(){
+  if(!circEdit||circEdit.idx===null)return;
+  if(!confirm("Delete this circumstance? Its days will count in your cycle averages again. This can't be undone."))return;
+  S.circumstances.splice(circEdit.idx,1);closeCircEdit();save();renderCycle();renderCal();toast("Circumstance deleted");
+});
+document.getElementById("circCancel").addEventListener("click",function(){closeCircEdit()});
 document.getElementById("welcomeOk").addEventListener("click",function(){S.welcomed=true;save();document.getElementById("welcomeCard").style.display="none"});
 if(S.welcomed)document.getElementById("welcomeCard").style.display="none";
 
@@ -1380,6 +1774,12 @@ document.getElementById("btnLmpSet").addEventListener("click",function(){
   S.preg.lmp=v;S.preg.lmpSet=true;save();renderPreg();toast("Last period set by you — your week counts from it");
 });
 document.getElementById("btnLmpClear").addEventListener("click",function(){S.preg.lmpSet=false;save();renderPreg();toast("Back to your period log for the last-period date")});
+document.getElementById("btnLoss").addEventListener("click",function(){
+  document.getElementById("lossDate").value=dstr(today());
+  document.getElementById("lossForm").style.display="block";
+});
+document.getElementById("btnLossCancel").addEventListener("click",function(){document.getElementById("lossForm").style.display="none"});
+document.getElementById("btnLossSave").addEventListener("click",function(){logLoss()});
 document.getElementById("wbwPrev").addEventListener("click",function(){wbwShowing=Math.max(1,(wbwShowing||pregCalc().week)-1);renderWbw()});
 document.getElementById("wbwNext").addEventListener("click",function(){wbwShowing=Math.min(40,(wbwShowing||pregCalc().week)+1);renderWbw()});
 document.getElementById("kickStart").addEventListener("click",function(){kickSession=new Date();toast("Session started — tap as you feel movements")});
@@ -1479,7 +1879,7 @@ document.getElementById("btnRestore").addEventListener("click",function(){S=samp
 document.getElementById("btnDelete").addEventListener("click",function(){document.getElementById("delModal").classList.add("show")});
 document.getElementById("delNo").addEventListener("click",function(){document.getElementById("delModal").classList.remove("show")});
 document.getElementById("delYes").addEventListener("click",function(){
-  S.periods=[];S.days={};S.ovTests=[];S.safety={dismissed:{}};S.preg={lmp:dstr(today()),lmpSet:false,dueOverride:null,kicks:[],contractions:[],appts:[]};
+  S.periods=[];S.days={};S.ovTests=[];S.safety={dismissed:{}};S.pregLosses=[];S.endedPreg=null;S.backup={dismissed:false};S.circumstances=[];S.preg={lmp:dstr(today()),lmpSet:false,dueOverride:null,kicks:[],contractions:[],appts:[]};
   ctrActive=null;clearInterval(ctrTick);
   save();document.getElementById("delModal").classList.remove("show");
   renderCycle();renderCal();setMode("cycle");toast("Everything deleted from this phone");
@@ -1543,7 +1943,7 @@ function syncDaySheet(){
   var ds=dayEdit.ds,idx=dayEdit.periodIdx,adding=dayEdit.adding,fut=dayEdit.future;
   document.getElementById("dayTitle").textContent=fmtDL(ds)+(ds===dstr(today())?" · today":"");
   document.getElementById("dayFuture").style.display=fut?"block":"none";
-  ["dayPeriodSec","daySymSec","dayTestSec"].forEach(function(id){document.getElementById(id).style.display=fut?"none":"block"});
+  ["dayPeriodSec","daySymSec","dayEcSec","dayTestSec"].forEach(function(id){document.getElementById(id).style.display=fut?"none":"block"});
   document.getElementById("daySave").style.display=fut?"none":"block";
   if(fut)return;
   var inP=idx>=0;
@@ -1567,6 +1967,16 @@ function syncDaySheet(){
   }
   document.getElementById("dpEnd").disabled=document.getElementById("dpOpen").checked&&canOpen;
   syncDayChips();
+  /* emergency contraception (§2): the day's ec flag, as a calm toggle */
+  var ecBtn=document.getElementById("dayEcBtn"),ecSt=document.getElementById("dayEcState");
+  if(dayEdit.days.ec){
+    ecBtn.textContent="✓ Emergency contraception marked — tap to unmark";
+    ecSt.style.display="block";
+    ecSt.textContent="Marked for this day. The next predicted window allows for the shift it can cause — wider, and later if it was taken before ovulation would usually fall.";
+  }else{
+    ecBtn.textContent="Mark emergency contraception";
+    ecSt.style.display="none";ecSt.textContent="";
+  }
   document.getElementById("dayNoteEdit").value=dayEdit.days.note||"";
   document.getElementById("dayFlag").textContent="";
   document.getElementById("dayTestForm").style.display="none";
@@ -1587,6 +1997,11 @@ document.querySelectorAll(".chiprow[data-dsym]").forEach(function(row){
 });
 document.getElementById("dayAddPeriodBtn").addEventListener("click",function(){
   if(!dayEdit)return;dayEdit.adding=true;syncDaySheet();
+});
+document.getElementById("dayEcBtn").addEventListener("click",function(){
+  if(!dayEdit)return;
+  dayEdit.days.ec=dayEdit.days.ec?null:true;
+  syncDaySheet();
 });
 document.getElementById("dpOpen").addEventListener("change",function(){
   document.getElementById("dpEnd").disabled=this.checked;
@@ -1660,6 +2075,7 @@ document.getElementById("daySave").addEventListener("click",function(){
   /* symptoms + note: an emptied day is a removed day */
   var rec={},any=false;
   ["flow","cramps","mood","energy","headache","sleep"].forEach(function(k){if(dayEdit.days[k]){rec[k]=dayEdit.days[k];any=true}});
+  if(dayEdit.days.ec){rec.ec=true;any=true}
   var note=(document.getElementById("dayNoteEdit").value||"").trim();
   if(note){rec.note=note;any=true}
   if(any)S.days[ds]=rec;else delete S.days[ds];
@@ -1689,7 +2105,7 @@ function renderChart(){
     var d=addD(start,i),ds=dstr(d),cls="chcol";
     var isP=S.periods.some(function(pr){return ds>=pr.start&&(!pr.end||ds<=pr.end)});
     if(isP)cls+=" period";
-    else if(p){if(inR(d,p.ovS,p.ovE))cls+=" ovul";else if(inR(d,p.fS,p.fE))cls+=" fertile"}
+    else if(p&&!p.circ){if(inR(d,p.ovS,p.ovE))cls+=" ovul";else if(inR(d,p.fS,p.fE))cls+=" fertile"}
     if(ds===dstr(today()))cls+=" today";
     var r=byDay[ds];
     html+="<div class='"+cls+"' data-ds='"+ds+"' role='button' aria-label='Open "+fmtDL(ds)+"'><div class='chbarwrap'>"+(r?"<div class='chbar "+r+"'></div>":"")+"</div><div class='chday'>"+(i+1)+"</div><div class='chper'></div></div>";
@@ -1697,7 +2113,8 @@ function renderChart(){
   html+="</div>";
   el.innerHTML=html;
   if(note){
-    if(p&&p.ovBasis&&p.ovBasis.type==="peak")note.textContent="A peak test on "+fmtD(p.ovBasis.date)+" narrowed this cycle's ovulation estimate — the deep-purple days. Still an estimate, just a sharper one.";
+    if(p&&p.circ)note.textContent="Predictions are paused right now, while your special circumstance is on — this chart shows only what you've logged.";
+    else if(p&&p.ovBasis&&p.ovBasis.type==="peak")note.textContent="A peak test on "+fmtD(p.ovBasis.date)+" narrowed this cycle's ovulation estimate — the deep-purple days. Still an estimate, just a sharper one.";
     else if(Object.keys(byDay).length)note.textContent="Tests charted against this cycle's estimated windows. Tap any day to open it.";
     else note.textContent="No tests logged this cycle yet — when you log one, it charts here against the windows.";
   }
@@ -1873,6 +2290,76 @@ document.getElementById("scanCancel").addEventListener("click",function(){closeS
 applyTheme();renderWording();resetOvForm();buildScanOverlay();
 document.querySelectorAll(".remTgl").forEach(function(t){t.checked=!!S.rem[t.getAttribute("data-k")]});
 setMode(S.mode||"cycle");renderCycle();renderCal();
+</script>
+<script>
+/* Safe-area probe + fallback (2027-01-01).
+   The layout pads itself with env(safe-area-inset-*) via the --sat/--sab
+   variables. Inside some WKWebView hosts env() reads 0 even with
+   viewport-fit=cover (Capacitor's ios.contentInset "never" maps to
+   UIScrollViewContentInsetAdjustmentBehavior.never, which is documented to
+   zero the insets the page receives) — the header then slides under the
+   status bar. This probe measures what env() ACTUALLY returns; if it is 0
+   while running as the native iOS app on a full-screen (notch / Dynamic
+   Island) iPhone, it substitutes the standard insets for that class of
+   device (top 50px clears every notch-era status bar when added to the
+   app's own 16px; bottom 34px is the home-indicator inset). In a browser,
+   or wherever env() works, the probe changes nothing. */
+(function(){
+  function probeTop(){
+    var d=document.createElement("div");
+    d.style.cssText="position:fixed;top:0;left:0;width:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px)";
+    document.body.appendChild(d);
+    var v=d.getBoundingClientRect().height;
+    d.remove();
+    return v;
+  }
+  function probeBottom(){
+    var d=document.createElement("div");
+    d.style.cssText="position:fixed;bottom:0;left:0;width:0;visibility:hidden;pointer-events:none;padding-bottom:env(safe-area-inset-bottom,0px)";
+    document.body.appendChild(d);
+    var v=d.getBoundingClientRect().height;
+    d.remove();
+    return v;
+  }
+  function applySafeAreaFallback(){
+    try{
+      var root=document.documentElement;
+      var inApp=!!(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==="ios");
+      /* every iPhone with a CSS screen height >= 812pt has a notch or
+         Dynamic Island and a top inset of at least 44px; smaller screens
+         (iPhone SE / 8 class) have a 20px status bar the 16px app padding
+         plus normal flow already clears well enough, and env() is not
+         needed there. */
+      var fullScreenIPhone=window.screen&&window.screen.height>=812&&window.devicePixelRatio>=2;
+      if(inApp&&fullScreenIPhone&&probeTop()===0){
+        root.style.setProperty("--sat","50px");
+      }
+      if(inApp&&fullScreenIPhone&&probeBottom()===0){
+        root.style.setProperty("--sab","34px");
+      }
+    }catch(e){/* layout still has the env() values; never break the app over this */}
+  }
+  window.__applySafeAreaFallback=applySafeAreaFallback;
+  applySafeAreaFallback();
+  window.addEventListener("resize",applySafeAreaFallback);
+})();
+</script>
+<script>
+/* Ironwood Intelligence splash dismiss (2027-01-01): fades the splash at
+   1.5s and removes it. Fully guarded — the splash is pointer-events:none
+   and CSS hides it at 2.5s regardless, so the app can never hang on it. */
+(function(){
+  function hideSplash(){
+    try{
+      var s=document.getElementById("splash");
+      if(!s||s.classList.contains("gone"))return;
+      s.classList.add("gone");
+      setTimeout(function(){ try{ s.remove(); }catch(e){} },450);
+    }catch(e){/* splash is cosmetic only; never break the app over it */}
+  }
+  window.__hideSplash=hideSplash;
+  setTimeout(hideSplash,1500);
+})();
 </script>
 </body>
 </html>
